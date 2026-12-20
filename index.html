@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mahika Trans • Admin & E-Tiket</title>
+  <meta name="theme-color" content="#34729B" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --primary: #34729B;
+      --accent: #6EAFDB;
+      --soft: #D3ECFF;
+    }
+    body {
+      background: linear-gradient(160deg, #D3ECFF 0%, #eef7ff 45%, #f4f9fd 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 92px;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(110, 175, 219, 0.28);
+      box-shadow: 0 12px 32px -8px rgba(52, 114, 155, 0.14);
+    }
+    .input-box {
+      background: #f6fbff;
+      border: 1px solid #d7e9f7;
+      transition: all 0.2s;
+    }
+    .input-box:focus {
+      outline: none;
+      border-color: #34729B;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(110, 175, 219, 0.25);
+    }
+    .ticket-notch {
+      position: relative;
+    }
+    .ticket-notch::before, .ticket-notch::after {
+      content: "";
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      background: #eef7ff;
+      border-radius: 50%;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    .ticket-notch::before { left: -12px; }
+    .ticket-notch::after { right: -12px; }
+    .bottom-nav {
+      box-shadow: 0 -6px 24px rgba(52, 114, 155, 0.14);
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <!-- HEADER -->
+  <header class="bg-[#34729B] text-white px-5 pt-5 pb-12 rounded-b-[28px] shadow-lg relative overflow-hidden">
+    <div class="absolute -right-8 -top-8 w-36 h-36 bg-[#6EAFDB] opacity-25 rounded-full"></div>
+    <div class="max-w-md mx-auto flex items-center justify-between relative z-10">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white text-[#34729B] flex items-center justify-center shadow-sm">
+          <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none">
+            <rect x="4" y="6" width="24" height="17" rx="4" fill="#34729B"/>
+            <rect x="7" y="9" width="18" height="7" rx="1.5" fill="#D3ECFF"/>
+            <circle cx="9.5" cy="20" r="1.5" fill="#6EAFDB"/>
+            <circle cx="22.5" cy="20" r="1.5" fill="#6EAFDB"/>
+            <rect x="7" y="23" width="4" height="3" rx="1" fill="#34729B"/>
+            <rect x="21" y="23" width="4" height="3" rx="1" fill="#34729B"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight tracking-wide">Mahika Trans</h1>
+          <p class="text-[11px] text-[#D3ECFF]">Agen Tiket &amp; Manifes Bus</p>
+        </div>
+      </div>
+      <span id="syncBadge" class="text-[10px] font-semibold bg-white/20 px-2.5 py-1 rounded-full flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> Siap
+      </span>
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto px-4 -mt-7 relative z-20">
+
+    <!-- PAGE 1: HOME -->
+    <section id="page-home" class="space-y-3.5">
+      <div class="glass-card rounded-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-bold text-[#34729B] uppercase tracking-wider">Keberangkatan Hari Ini</p>
+            <h2 id="home-today-label" class="font-bold text-base text-slate-800 mt-0.5">-</h2>
+          </div>
+          <div id="home-today-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-[#eef7ff] text-[#34729B]">0 Pax</div>
+        </div>
+        <div id="home-today-list" class="space-y-2"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="switchTab('booking')" class="glass-card rounded-2xl p-4 text-left active:scale-[0.98] transition">
+          <div class="w-9 h-9 rounded-xl bg-[#34729B] text-white flex items-center justify-center mb-2">
+            <i class="fa-solid fa-plus"></i>
+          </div>
+          <p class="font-bold text-sm text-slate-800">Input Baru</p>
+          <p class="text-[10px] text-slate-500">Buat e-tiket cepat</p>
+        </button>
+        <button onclick="switchTab('manifes')" class="glass-card rounded-2xl p-4 text-left active:scale-[0.98] transition">
+          <div class="w-9 h-9 rounded-xl bg-[#6EAFDB] text-white flex items-center justify-center mb-2">
+            <i class="fa-solid fa-list-check"></i>
+          </div>
+          <p class="font-bold text-sm text-slate-800">Cek Manifes</p>
+          <p class="text-[10px] text-slate-500">Berangkat mendatang</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- PAGE 2: BOOKING (FORM INPUT) -->
+    <section id="page-booking" class="hidden glass-card rounded-3xl p-5 space-y-3.5">
+      <div class="flex items-center justify-between mb-1">
+        <h2 class="font-bold text-[#34729B] text-sm uppercase tracking-wider">Input Penumpang</h2>
+        <span class="text-[11px] text-slate-400">Isi manual</span>
+      </div>
+
+      <div>
+        <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wide ml-1">Nama Penumpang</label>
+        <input id="f-nama" type="text" placeholder="Masukkan nama penumpang" class="input-box w-full rounded-xl px-3.5 py-2.5 text-sm mt-1" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wide ml-1">No. WhatsApp</label>
+          <input id="f-wa" type="tel" placeholder="0812..." class="input-box w-full rounded-xl px-3.5 py-2.5 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wide ml-1">Kursi</label>
+          <input id="f-kursi" type="text" placeholder="1A" class="input-box w-full rounded-xl px-3.5 py-2.5 text-sm mt-1 uppercase" />
+        </div>
+      </div>
+
+      <div>
+        <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wide ml-1">Armada</label>
+        <input id="f-armada" type="text" value="Mahika Trans" placeholder="Nama armada / kelas" class="input-box w-full rounded-xl px-3.5 py-2.5 text-sm mt-1" />
+      </div>
+
+      <div>
+        <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wide ml-1">Tujuan</label>
+        <input id="f-tujuan" type="text" placeholder="Kota / Terminal Tujuan" class="input-box w-full rounded-xl px-3.5 py-2.5 text-sm mt-1" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wide ml-1">Harga (Rp)</label>
+          <input id="f-harga" type="number" placeholder="250000" class="input-box w-full rounded-xl px-3.5 py-2.5 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-[#34729B] uppercase tracking-wide ml-1">
+            <i class="fa-solid fa-lock text-[9px] mr-1"></i>Komisi (Admin)
+          </label>
+          <input id="f-komisi" type="number" placeholder="50000" class="input-box w-full rounded-xl px-3.5 py-2.5 text-sm mt-1" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wide ml-1">Tanggal</label>
+          <input id="f-tanggal" type="date" class="input-box w-full rounded-xl px-3 py-2.5 text-sm mt-1" />
+          <p id="tgl-indo-preview" class="text-[10px] text-[#34729B] font-semibold mt-1 ml-1"></p>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wide ml-1">Jam (Manual)</label>
+          <input id="f-jam" type="text" placeholder="Contoh: 17:30" class="input-box w-full rounded-xl px-3.5 py-2.5 text-sm mt-1" />
+        </div>
+      </div>
+
+      <button onclick="simpanDanBuatTiket()" class="w-full mt-2 bg-[#34729B] hover:bg-[#285a7c] active:scale-[0.98] text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-[#34729B]/30 flex items-center justify-center gap-2 transition">
+        <i class="fa-brands fa-whatsapp text-lg"></i>
+        <span>SIMPAN &amp; KIRIM TIKET</span>
+      </button>
+    </section>
+
+    <!-- PAGE 3: E-TIKET (TANPA KOMISI + LOGO + QR KODE BOOKING + UCAPAN TERIMA KASIH) -->
+    <section id="page-tiket" class="hidden space-y-4">
+      <div id="ticket-canvas" class="bg-white rounded-3xl overflow-hidden shadow-xl border border-[#D3ECFF]">
+        <div class="bg-[#34729B] text-white p-5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-sm">
+                <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none">
+                  <rect x="4" y="6" width="24" height="17" rx="4" fill="#34729B"/>
+                  <rect x="7" y="9" width="18" height="7" rx="1.5" fill="#D3ECFF"/>
+                  <circle cx="9.5" cy="20" r="1.5" fill="#6EAFDB"/>
+                  <circle cx="22.5" cy="20" r="1.5" fill="#6EAFDB"/>
+                  <rect x="7" y="23" width="4" height="3" rx="1" fill="#34729B"/>
+                  <rect x="21" y="23" width="4" height="3" rx="1" fill="#34729B"/>
+                </svg>
+              </div>
+              <div>
+                <p class="font-black text-sm tracking-wider">MAHIKA TRANS</p>
+                <p id="t-armada" class="text-[11px] text-[#D3ECFF]">E-Ticket • Boarding Pass</p>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold bg-emerald-400/25 text-emerald-100 px-2.5 py-1 rounded-full">LUNAS</span>
+          </div>
+          <p id="t-id" class="text-[11px] text-white/85 mt-3 font-mono font-bold tracking-wider">MT-261220-001</p>
+        </div>
+
+        <div class="p-5 space-y-4">
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <p class="text-[10px] text-slate-400 uppercase font-bold">Nama Penumpang</p>
+              <p id="t-nama" class="font-bold text-base text-slate-800">-</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] text-slate-400 uppercase font-bold">No. WhatsApp</p>
+              <p id="t-wa" class="font-semibold text-sm text-slate-700">-</p>
+            </div>
+          </div>
+
+          <div class="bg-[#eef7ff] rounded-2xl p-3.5 flex items-center justify-between">
+            <div>
+              <p class="text-[10px] text-[#34729B] font-bold uppercase">Tujuan</p>
+              <p id="t-tujuan" class="font-bold text-lg text-[#34729B]">-</p>
+            </div>
+            <div class="bg-[#34729B] text-white px-3.5 py-2 rounded-xl text-center min-w-[64px]">
+              <p class="text-[9px] uppercase opacity-80">Kursi</p>
+              <p id="t-kursi" class="font-black text-lg leading-none">-</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center border-t border-b border-dashed border-slate-200 py-3">
+            <div>
+              <p class="text-[10px] text-slate-400 font-bold uppercase">Tanggal</p>
+              <p id="t-tanggal" class="font-bold text-xs text-slate-800 mt-0.5">-</p>
+            </div>
+            <div>
+              <p class="text-[10px] text-slate-400 font-bold uppercase">Jam</p>
+              <p id="t-jam" class="font-bold text-xs text-slate-800 mt-0.5">-</p>
+            </div>
+            <div>
+              <p class="text-[10px] text-slate-400 font-bold uppercase">Harga</p>
+              <p id="t-harga" class="font-bold text-xs text-[#34729B] mt-0.5">-</p>
+            </div>
+          </div>
+
+          <div class="ticket-notch h-1 border-t border-dashed border-slate-200 -mx-5"></div>
+
+          <div class="flex flex-col items-center pt-1">
+            <div id="qrcode" class="p-2.5 bg-white rounded-2xl border border-[#D3ECFF] shadow-sm"></div>
+            <p id="t-qr-label" class="text-[10px] font-mono font-bold text-[#34729B] mt-1.5 tracking-wider">-</p>
+            <div class="mt-3 text-center bg-[#f6fbff] border border-[#D3ECFF] rounded-xl px-3.5 py-2.5 w-full">
+              <p class="text-[11px] font-bold text-[#34729B]">Terima kasih telah memilih Mahika Trans!</p>
+              <p class="text-[10px] text-slate-500 mt-0.5">Selamat jalan &amp; semoga selamat sampai tujuan.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="downloadTiketPNG()" class="bg-white text-[#34729B] border border-[#6EAFDB] font-bold py-3 rounded-2xl text-sm flex items-center justify-center gap-2 shadow-sm">
+          <i class="fa-solid fa-download"></i> Unduh PNG
+        </button>
+        <button onclick="kirimWhatsApp()" class="bg-[#34729B] text-white font-bold py-3 rounded-2xl text-sm flex items-center justify-center gap-2 shadow-md">
+          <i class="fa-brands fa-whatsapp text-base"></i> Kirim WA
+        </button>
+      </div>
+      <button onclick="switchTab('manifes')" class="w-full text-xs font-bold text-[#34729B] py-2">
+        ← Kembali ke Daftar Manifes
+      </button>
+    </section>
+
+    <!-- PAGE 4: MANIFES (HANYA YANG AKAN BERANGKAT, URUT PALING AWAL) -->
+    <section id="page-manifes" class="hidden space-y-3">
+      <div class="glass-card rounded-3xl p-4 flex items-center justify-between">
+        <div>
+          <h2 class="font-bold text-[#34729B] text-sm">Manifes Keberangkatan</h2>
+          <p class="text-[10px] text-slate-500">Urut paling dekat di atas • Yg sudah lewat otomatis hilang</p>
+        </div>
+        <button onclick="tarikDariGAS()" class="text-xs font-bold bg-[#D3ECFF] text-[#34729B] px-3 py-1.5 rounded-xl shrink-0">
+          <i class="fa-solid fa-rotate"></i> Sync
+        </button>
+      </div>
+      <div id="manifes-list" class="space-y-2.5"></div>
+      <p class="text-[10px] text-center text-slate-400 px-3">
+        Data penumpang yang sudah berangkat tetap tersimpan aman di Google Sheets &amp; dihitung di laporan <b>Komisi</b>.
+      </p>
+    </section>
+
+    <!-- PAGE 5: KOMISI (DASHBOARD ADMIN BULANAN + KONEKSI GAS) -->
+    <section id="page-komisi" class="hidden space-y-3.5">
+      <div class="glass-card rounded-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-[#34729B] text-sm uppercase tracking-wider">Pendapatan Komisi</h2>
+          <select id="filter-bulan" onchange="renderKomisi()" class="text-xs bg-[#eef7ff] text-[#34729B] font-bold rounded-lg px-2 py-1 border border-[#D3ECFF]"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-[#34729B] text-white rounded-2xl p-3.5">
+            <p class="text-[10px] opacity-80 uppercase font-semibold">Total Penumpang</p>
+            <p id="stat-pax" class="font-black text-2xl mt-1">0</p>
+          </div>
+          <div class="bg-[#6EAFDB] text-white rounded-2xl p-3.5">
+            <p class="text-[10px] opacity-90 uppercase font-semibold">Total Komisi</p>
+            <p id="stat-komisi" class="font-black text-lg mt-1">Rp 0</p>
+          </div>
+        </div>
+        <div class="bg-[#eef7ff] rounded-2xl p-3.5 flex justify-between items-center">
+          <span class="text-xs font-semibold text-slate-600">Total Omzet Tiket</span>
+          <span id="stat-omzet" class="font-black text-base text-[#34729B]">Rp 0</span>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-3xl p-5 space-y-2.5">
+        <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">
+          <i class="fa-solid fa-plug text-[#34729B] mr-1"></i> Koneksi Google Apps Script
+        </h3>
+        <input id="gas-url-input" type="url" placeholder="Paste Web App URL Google Apps Script..." class="input-box w-full rounded-xl px-3 py-2 text-xs" />
+        <button onclick="simpanGasUrl()" class="w-full bg-[#34729B] text-white font-bold py-2.5 rounded-xl text-xs">
+          Simpan URL &amp; Uji Sinkronisasi
+        </button>
+      </div>
+    </section>
+
+    <!-- PAGE 6: RUTE -->
+    <section id="page-rute" class="hidden space-y-3">
+      <div class="glass-card rounded-3xl p-5 space-y-3">
+        <h2 class="font-bold text-[#34729B] text-sm uppercase tracking-wider">Rute &amp; Armada</h2>
+        <div class="space-y-2 text-xs">
+          <div class="bg-[#f6fbff] border border-[#D3ECFF] rounded-2xl p-3.5 flex justify-between items-center">
+            <div>
+              <p class="font-bold text-slate-800">Yogyakarta → Jakarta</p>
+              <p class="text-[10px] text-slate-500">Executive • Berangkat 17:30 WIB</p>
+            </div>
+            <span class="font-bold text-[#34729B]">Rp 250.000</span>
+          </div>
+          <div class="bg-[#f6fbff] border border-[#D3ECFF] rounded-2xl p-3.5 flex justify-between items-center">
+            <div>
+              <p class="font-bold text-slate-800">Yogyakarta → Bandung</p>
+              <p class="text-[10px] text-slate-500">Royal Class • Berangkat 18:00 WIB</p>
+            </div>
+            <span class="font-bold text-[#34729B]">Rp 230.000</span>
+          </div>
+          <div class="bg-[#f6fbff] border border-[#D3ECFF] rounded-2xl p-3.5 flex justify-between items-center">
+            <div>
+              <p class="font-bold text-slate-800">Yogyakarta → Surabaya</p>
+              <p class="text-[10px] text-slate-500">Executive • Berangkat 19:00 WIB</p>
+            </div>
+            <span class="font-bold text-[#34729B]">Rp 180.000</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION (6 MENU) -->
+  <nav class="bottom-nav fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-[#D3ECFF] z-50">
+    <div class="max-w-md mx-auto grid grid-cols-6 py-2">
+      <button onclick="switchTab('home')" class="nav-btn flex flex-col items-center gap-1 text-[#34729B]" data-tab="home">
+        <i class="fa-solid fa-house text-base"></i>
+        <span class="text-[9px] font-bold">Home</span>
+      </button>
+      <button onclick="switchTab('booking')" class="nav-btn flex flex-col items-center gap-1 text-slate-400" data-tab="booking">
+        <i class="fa-solid fa-circle-plus text-base"></i>
+        <span class="text-[9px] font-bold">Booking</span>
+      </button>
+      <button onclick="switchTab('manifes')" class="nav-btn flex flex-col items-center gap-1 text-slate-400" data-tab="manifes">
+        <i class="fa-solid fa-list-check text-base"></i>
+        <span class="text-[9px] font-bold">Manifes</span>
+      </button>
+      <button onclick="switchTab('komisi')" class="nav-btn flex flex-col items-center gap-1 text-slate-400" data-tab="komisi">
+        <i class="fa-solid fa-wallet text-base"></i>
+        <span class="text-[9px] font-bold">Komisi</span>
+      </button>
+      <button onclick="switchTab('rute')" class="nav-btn flex flex-col items-center gap-1 text-slate-400" data-tab="rute">
+        <i class="fa-solid fa-route text-base"></i>
+        <span class="text-[9px] font-bold">Rute</span>
+      </button>
+      <button onclick="konfirmasiKeluar()" class="flex flex-col items-center gap-1 text-rose-500">
+        <i class="fa-solid fa-power-off text-base"></i>
+        <span class="text-[9px] font-bold">Off</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'mahika_trans_data_v2';
+    const GAS_KEY = 'mahika_trans_gas_url';
+    let lastTicket = null;
+
+    const nowInit = new Date();
+    const yyyy = nowInit.getFullYear();
+    const mm = String(nowInit.getMonth() + 1).padStart(2, '0');
+    const dd = String(nowInit.getDate()).padStart(2, '0');
+    const todayISO = `${yyyy}-${mm}-${dd}`;
+
+    document.getElementById('f-tanggal').value = todayISO;
+    document.getElementById('gas-url-input').value = localStorage.getItem(GAS_KEY) || '';
+
+    function formatTanggalIndo(isoDate) {
+      if (!isoDate) return '-';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      const bulan = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+      return `${Number(parts[2])} ${bulan[Number(parts[1]) - 1]} ${parts[0]}`;
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function parseDepartureDateTime(tanggalISO, jam) {
+      if (!tanggalISO) return new Date(0);
+      const cleanJam = (jam || '00:00').replace('.', ':').trim();
+      const [h, m] = cleanJam.split(':').map(n => parseInt(n, 10) || 0);
+      const [y, mo, d] = tanggalISO.split('-').map(n => parseInt(n, 10) || 0);
+      return new Date(y, mo - 1, d, h, m, 0);
+    }
+
+    function updateTglPreview() {
+      const val = document.getElementById('f-tanggal').value;
+      document.getElementById('tgl-indo-preview').textContent = 'Format tiket: ' + formatTanggalIndo(val);
+    }
+    document.getElementById('f-tanggal').addEventListener('change', updateTglPreview);
+    updateTglPreview();
+
+    function getData() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    }
+    function setData(arr) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+    }
+
+    function switchTab(tab) {
+      ['home', 'booking', 'tiket', 'manifes', 'komisi', 'rute'].forEach(t => {
+        document.getElementById('page-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('text-[#34729B]', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+      if (tab === 'home') renderHome();
+      if (tab === 'manifes') renderManifes();
+      if (tab === 'komisi') renderKomisi();
+    }
+
+    function renderHome() {
+      document.getElementById('home-today-label').textContent = formatTanggalIndo(todayISO);
+      const list = getData().filter(r => r.tanggalISO === todayISO)
+        .sort((a, b) => parseDepartureDateTime(a.tanggalISO, a.jam) - parseDepartureDateTime(b.tanggalISO, b.jam));
+
+      document.getElementById('home-today-badge').textContent = `${list.length} Pax`;
+      const el = document.getElementById('home-today-list');
+      if (!list.length) {
+        el.innerHTML = '<div class="bg-[#f6fbff] border border-dashed border-[#D3ECFF] rounded-2xl p-4 text-center text-xs text-slate-400">Belum ada keberangkatan hari ini.</div>';
+        return;
+      }
+      el.innerHTML = list.map(r => `
+        <div onclick="bukaTiketById('${r.id}')" class="bg-[#f6fbff] border border-[#D3ECFF] rounded-2xl p-3 flex items-center justify-between cursor-pointer">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-[#34729B] text-white font-black text-xs flex items-center justify-center">${r.kursi || '-'}</div>
+            <div>
+              <p class="font-bold text-xs text-slate-800">${r.nama}</p>
+              <p class="text-[10px] text-slate-500">${r.tujuan} • ${r.jam} WIB</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold text-[#34729B]">Lihat →</span>
+        </div>
+      `).join('');
+    }
+
+    async function simpanDanBuatTiket() {
+      const nama = document.getElementById('f-nama').value.trim();
+      const wa = document.getElementById('f-wa').value.trim();
+      const kursi = document.getElementById('f-kursi').value.trim().toUpperCase();
+      const armada = document.getElementById('f-armada').value.trim() || 'Mahika Trans';
+      const tujuan = document.getElementById('f-tujuan').value.trim();
+      const harga = Number(document.getElementById('f-harga').value) || 0;
+      const komisi = Number(document.getElementById('f-komisi').value) || 0;
+      const tanggalISO = document.getElementById('f-tanggal').value;
+      const jam = document.getElementById('f-jam').value.trim() || '17:30';
+
+      if (!nama || !tujuan || !tanggalISO) {
+        alert('Nama, Tujuan, dan Tanggal wajib diisi ya, bro!');
+        return;
+      }
+
+      const id = 'MT-' + Date.now().toString().slice(-6);
+      const record = { id, nama, wa, kursi, armada, tujuan, harga, komisi, tanggalISO, tanggalIndo: formatTanggalIndo(tanggalISO), jam };
+
+      const list = getData();
+      list.unshift(record);
+      setData(list);
+      lastTicket = record;
+
+      tampilkanTiket(record);
+      switchTab('tiket');
+
+      const gasUrl = localStorage.getItem(GAS_KEY);
+      if (gasUrl) {
+        document.getElementById('syncBadge').innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span> Syncing...';
+        try {
+          await fetch(gasUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(record)
+          });
+          document.getElementById('syncBadge').innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> Tersimpan';
+        } catch (e) {
+          document.getElementById('syncBadge').innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-300"></span> Offline';
+        }
+      }
+    }
+
+    function tampilkanTiket(r) {
+      document.getElementById('t-id').textContent = r.id;
+      document.getElementById('t-armada').textContent = r.armada + ' • Boarding Pass';
+      document.getElementById('t-nama').textContent = r.nama;
+      document.getElementById('t-wa').textContent = r.wa || '-';
+      document.getElementById('t-tujuan').textContent = r.tujuan;
+      document.getElementById('t-kursi').textContent = r.kursi || '-';
+      document.getElementById('t-tanggal').textContent = r.tanggalIndo;
+      document.getElementById('t-jam').textContent = r.jam + ' WIB';
+      document.getElementById('t-harga').textContent = formatRupiah(r.harga);
+      document.getElementById('t-qr-label').textContent = r.id;
+
+      const qrEl = document.getElementById('qrcode');
+      qrEl.innerHTML = '';
+      new QRCode(qrEl, {
+        text: r.id,
+        width: 112,
+        height: 112,
+        colorDark: '#34729B',
+        colorLight: '#ffffff'
+      });
+    }
+
+    function bukaTiketById(id) {
+      const r = getData().find(item => item.id === id);
+      if (r) {
+        lastTicket = r;
+        tampilkanTiket(r);
+        switchTab('tiket');
+      }
+    }
+
+    async function downloadTiketPNG() {
+      const el = document.getElementById('ticket-canvas');
+      const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#eef7ff' });
+      const link = document.createElement('a');
+      link.download = `ETiket-${lastTicket ? lastTicket.id : 'Mahika'}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function kirimWhatsApp() {
+      if (!lastTicket) return;
+      let phone = (lastTicket.wa || '').replace(/[^0-9]/g, '');
+      if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+      const pesan = `*E-TIKET RESMI MAHIKA TRANS*\n` +
+        `Kode Booking: ${lastTicket.id}\n` +
+        `Nama: ${lastTicket.nama}\n` +
+        `Armada: ${lastTicket.armada}\n` +
+        `Tujuan: ${lastTicket.tujuan}\n` +
+        `Kursi: ${lastTicket.kursi}\n` +
+        `Berangkat: ${lastTicket.tanggalIndo} • ${lastTicket.jam} WIB\n` +
+        `Harga: ${formatRupiah(lastTicket.harga)} (LUNAS)\n\n` +
+        `Terima kasih telah memilih Mahika Trans! Selamat jalan & semoga selamat sampai tujuan.`;
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(pesan)}`, '_blank');
+    }
+
+    function renderManifes() {
+      const now = new Date();
+      const upcoming = getData()
+        .filter(r => parseDepartureDateTime(r.tanggalISO, r.jam) >= now)
+        .sort((a, b) => parseDepartureDateTime(a.tanggalISO, a.jam) - parseDepartureDateTime(b.tanggalISO, b.jam));
+
+      const el = document.getElementById('manifes-list');
+      if (!upcoming.length) {
+        el.innerHTML = '<div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">Tidak ada jadwal keberangkatan mendatang.</div>';
+        return;
+      }
+      el.innerHTML = upcoming.map(r => `
+        <div onclick="bukaTiketById('${r.id}')" class="glass-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer active:scale-[0.99]">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-[#34729B] text-white font-black text-sm flex items-center justify-center">${r.kursi || '-'}</div>
+            <div>
+              <p class="font-bold text-sm text-slate-800">${r.nama}</p>
+              <p class="text-[11px] text-slate-500">${r.tujuan} • ${r.tanggalIndo} ${r.jam}</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="font-bold text-xs text-[#34729B]">${formatRupiah(r.harga)}</p>
+            <span class="text-[9px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">Lunas</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderKomisi() {
+      const list = getData();
+      const select = document.getElementById('filter-bulan');
+      const months = [...new Set(list.map(r => (r.tanggalISO || '').slice(0, 7)).filter(Boolean))].sort().reverse();
+      if (!months.length) months.push(`${yyyy}-${mm}`);
+      const currentVal = select.value && months.includes(select.value) ? select.value : months[0];
+      select.innerHTML = months.map(m => `<option value="${m}" ${m === currentVal ? 'selected' : ''}>${m}</option>`).join('');
+
+      const filtered = list.filter(r => (r.tanggalISO || '').startsWith(select.value));
+      const totalOmzet = filtered.reduce((s, r) => s + (Number(r.harga) || 0), 0);
+      const totalKomisi = filtered.reduce((s, r) => s + (Number(r.komisi) || 0), 0);
+
+      document.getElementById('stat-pax').textContent = filtered.length;
+      document.getElementById('stat-omzet').textContent = formatRupiah(totalOmzet);
+      document.getElementById('stat-komisi').textContent = formatRupiah(totalKomisi);
+    }
+
+    function simpanGasUrl() {
+      const url = document.getElementById('gas-url-input').value.trim();
+      localStorage.setItem(GAS_KEY, url);
+      alert('URL Google Apps Script disimpan!');
+      if (url) tarikDariGAS();
+    }
+
+    async function tarikDariGAS() {
+      const url = localStorage.getItem(GAS_KEY);
+      if (!url) { alert('Isi dulu Web App URL di menu Komisi.'); return; }
+      try {
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json.status === 'ok' && Array.isArray(json.data)) {
+          setData(json.data);
+          renderHome();
+          renderManifes();
+          renderKomisi();
+          document.getElementById('syncBadge').innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> Online';
+          alert(`Sinkron berhasil! ${json.total} data dari Google Sheets dimuat.`);
+        }
+      } catch (e) {
+        alert('Gagal sync. Pastikan URL Web App benar & akses diset "Anyone".');
+      }
+    }
+
+    function konfirmasiKeluar() {
+      if (confirm('Tutup sesi admin Mahika Trans sekarang?')) {
+        window.location.reload();
+      }
+    }
+
+    // Load awal
+    renderHome();
+  </script>
+</body>
+</html>
