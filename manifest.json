@@ -1,6 +1,6 @@
 {
-  "name": "Mahika Trans Admin",
-  "short_name": "Mahika Admin",
+  "name": "Mahika Trans",
+  "short_name": "Mahika",
   "description": "Panel admin reservasi & e-tiket Mahika Trans",
   "start_url": "./index.html",
   "scope": "./",
