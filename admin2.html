@@ -24,23 +24,13 @@
     }
     .ticket-header-banner {
       width: 100%;
-      aspect-ratio: 21 / 10;
-      min-height: 225px;
-      max-height: 265px;
-      object-fit: cover;
-      object-position: 35% 85%;
+      aspect-ratio: 21 / 9;
+      min-height: 175px;
+      max-height: 220px;
+      object-fit: contain;
+      object-position: center;
+      background-color: #2A5674;
       display: block;
-    }
-    .header-fade {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        180deg,
-        rgba(42, 86, 116, 0.12) 0%,
-        rgba(42, 86, 116, 0.0) 55%,
-        rgba(42, 86, 116, 0.45) 100%
-      );
-      pointer-events: none;
     }
     .glass-card {
       background: rgba(255, 255, 255, 0.96);
@@ -69,17 +59,16 @@
   <!-- HEADER BANNER ADMIN -->
   <header class="max-w-md mx-auto bg-[#2A5674] rounded-b-[28px] overflow-hidden shadow-xl relative">
     <img
-      src="./file_000000006b8082119733c2ab1ef22666.png"
+      src="./header-admin.png"
       alt="Mahika Trans Admin Panel"
       class="ticket-header-banner"
     />
-    <div class="header-fade"></div>
     <span id="syncBadge" class="absolute top-3 right-3 z-10 text-[10px] font-bold bg-[#E8B32C] text-[#1d394c] px-2.5 py-1 rounded-full flex items-center gap-1.5 shrink-0 shadow">
       <span class="w-1.5 h-1.5 rounded-full bg-[#1d394c]"></span> Siap
     </span>
   </header>
 
-  <main class="max-w-md mx-auto px-4 mt-3 relative z-20">
+  <main class="max-w-md mx-auto px-4 mt-5 relative z-20">
 
     <!-- PAGE 1: HOME -->
     <section id="page-home" class="space-y-3.5">
