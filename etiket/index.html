@@ -27,7 +27,7 @@
     }
     .ticket-body-art {
       position: relative;
-      background-color: #eef7f7;
+      background-color: #ffffff;
       overflow: hidden;
     }
     .ticket-body-bg {
@@ -37,7 +37,7 @@
       height: 100%;
       object-fit: cover;
       object-position: center bottom;
-      opacity: 0.92;
+      opacity: 0.22;
       pointer-events: none;
     }
     .ticket-body-overlay {
@@ -45,9 +45,9 @@
       inset: 0;
       background: linear-gradient(
         180deg,
-        rgba(246, 251, 251, 0.34) 0%,
-        rgba(246, 251, 251, 0.18) 50%,
-        rgba(255, 255, 255, 0.42) 100%
+        rgba(255, 255, 255, 0.92) 0%,
+        rgba(238, 247, 247, 0.72) 55%,
+        rgba(255, 255, 255, 0.88) 100%
       );
       pointer-events: none;
     }
@@ -70,13 +70,13 @@
     .ticket-notch::before { left: -32px; }
     .ticket-notch::after { right: -32px; }
     .data-tile {
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.86);
       border: 1px solid rgba(121, 187, 195, 0.38);
       border-left: 2.5px solid #3F7994;
       box-shadow: 0 2px 6px -2px rgba(42, 86, 116, 0.06);
     }
     .route-tile {
-      background: rgba(255, 255, 255, 0.84);
+      background: rgba(255, 255, 255, 0.9);
       border: 1px solid rgba(121, 187, 195, 0.38);
       box-shadow: 0 3px 10px -4px rgba(42, 86, 116, 0.08);
     }
@@ -92,10 +92,10 @@
 
     <div id="ticket-canvas" class="hidden bg-white rounded-[28px] overflow-hidden shadow-xl border border-[#79BBC3]/50">
       <!-- HEADER BANNER GAMBAR -->
-      <div class="bg-[#eef7f7] overflow-hidden">
+      <div class="bg-white overflow-hidden">
         <img
           src="https://sikumel-ux.github.io/booking/tugu.jpg"
-          alt="Mahika Trans"
+          alt="Mahika Trans Official Reservation Partner"
           crossorigin="anonymous"
           class="ticket-header-banner"
         />
@@ -112,25 +112,31 @@
 
         <div class="relative z-10 space-y-4">
           <div class="flex items-center justify-between">
-            <h3 class="font-extrabold text-sm text-[#2A5674] tracking-wide">Detail Tiket</h3>
-            <span class="text-xs font-mono font-bold text-[#3F7994] bg-white/85 px-2.5 py-0.5 rounded-full border border-[#D1EEEA]" id="t-id">-</span>
+            <h3 class="font-extrabold text-sm text-[#2A5674] tracking-wide flex items-center gap-1.5">
+              <i class="fa-solid fa-ticket text-[#E8B32C] text-xs"></i>
+              <span>Detail Tiket</span>
+            </h3>
+            <span class="text-xs font-mono font-bold text-[#3F7994] bg-white/90 px-2.5 py-0.5 rounded-full border border-[#D1EEEA]" id="t-id">-</span>
           </div>
 
+          <!-- RUTE: Tanggal -> •-----(bus) -> Jam -->
           <div class="route-tile rounded-2xl p-4">
-            <div class="grid grid-cols-3 items-center text-center gap-1">
+            <div class="grid grid-cols-3 items-center text-center gap-1.5">
               <div>
                 <p class="font-black text-base text-[#2A5674] tracking-tight">JOG</p>
                 <p class="text-[10px] text-[#3F7994] font-semibold">Yogyakarta</p>
               </div>
+
               <div class="flex flex-col items-center justify-center">
-                <span class="text-[9px] font-bold text-[#2A5674] bg-[#D1EEEA] px-2 py-0.5 rounded-full leading-tight" id="t-tanggal-badge">-</span>
-                <span class="text-[10px] font-extrabold text-[#2A5674] mt-1" id="t-jam-badge">-</span>
-                <div class="w-full flex items-center gap-1 mt-1">
-                  <span class="w-1.5 h-1.5 rounded-full bg-[#2A5674]"></span>
+                <span class="text-[9px] font-bold text-[#2A5674] bg-[#D1EEEA] px-2 py-0.5 rounded-full leading-tight whitespace-nowrap" id="t-tanggal-badge">-</span>
+                <div class="w-full flex items-center gap-1 mt-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#2A5674] shrink-0"></span>
                   <span class="flex-1 border-t border-dashed border-[#599BAE]"></span>
-                  <i class="fa-solid fa-bus text-[10px] text-[#3F7994]"></i>
+                  <i class="fa-solid fa-bus text-[11px] text-[#2A5674] shrink-0"></i>
                 </div>
+                <span class="text-[10px] font-extrabold text-[#2A5674] mt-1 leading-tight" id="t-jam-badge">-</span>
               </div>
+
               <div>
                 <p class="font-black text-base text-[#2A5674] tracking-tight truncate" id="t-tujuan-code">-</p>
                 <p class="text-[10px] text-[#3F7994] font-semibold truncate" id="t-tujuan">-</p>
@@ -138,37 +144,56 @@
             </div>
           </div>
 
+          <!-- DATA PENUMPANG DENGAN IKON -->
           <div class="space-y-2.5">
             <div class="grid grid-cols-2 gap-2.5">
               <div class="data-tile rounded-xl px-3 py-2.5">
-                <p class="text-[9px] uppercase tracking-[0.14em] text-[#599BAE] font-semibold">Penumpang</p>
+                <p class="text-[9px] uppercase tracking-[0.12em] text-[#599BAE] font-semibold flex items-center gap-1.5">
+                  <i class="fa-solid fa-user text-[10px] text-[#2A5674]"></i>
+                  <span>Nama</span>
+                </p>
                 <p class="text-xs font-bold text-[#2A5674] mt-0.5 truncate" id="t-nama">-</p>
               </div>
               <div class="data-tile rounded-xl px-3 py-2.5">
-                <p class="text-[9px] uppercase tracking-[0.14em] text-[#599BAE] font-semibold">No. WhatsApp</p>
+                <p class="text-[9px] uppercase tracking-[0.12em] text-[#599BAE] font-semibold flex items-center gap-1.5">
+                  <i class="fa-brands fa-whatsapp text-[11px] text-[#2A5674]"></i>
+                  <span>No. WhatsApp</span>
+                </p>
                 <p class="text-xs font-semibold text-slate-700 mt-0.5 truncate" id="t-wa">-</p>
               </div>
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">
               <div class="data-tile rounded-xl px-3 py-2.5">
-                <p class="text-[9px] uppercase tracking-[0.14em] text-[#599BAE] font-semibold">Tanggal</p>
+                <p class="text-[9px] uppercase tracking-[0.12em] text-[#599BAE] font-semibold flex items-center gap-1.5">
+                  <i class="fa-solid fa-calendar-days text-[10px] text-[#2A5674]"></i>
+                  <span>Tanggal</span>
+                </p>
                 <p class="text-xs font-bold text-[#2A5674] mt-0.5" id="t-tanggal">-</p>
               </div>
               <div class="data-tile rounded-xl px-3 py-2.5">
-                <p class="text-[9px] uppercase tracking-[0.14em] text-[#599BAE] font-semibold">Jam</p>
+                <p class="text-[9px] uppercase tracking-[0.12em] text-[#599BAE] font-semibold flex items-center gap-1.5">
+                  <i class="fa-solid fa-clock text-[10px] text-[#2A5674]"></i>
+                  <span>Jam</span>
+                </p>
                 <p class="text-xs font-bold text-[#2A5674] mt-0.5" id="t-jam">-</p>
               </div>
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">
               <div class="data-tile rounded-xl px-3 py-2.5">
-                <p class="text-[9px] uppercase tracking-[0.14em] text-[#599BAE] font-semibold">Armada</p>
+                <p class="text-[9px] uppercase tracking-[0.12em] text-[#599BAE] font-semibold flex items-center gap-1.5">
+                  <i class="fa-solid fa-bus-simple text-[10px] text-[#2A5674]"></i>
+                  <span>Armada</span>
+                </p>
                 <p class="text-xs font-bold text-[#2A5674] mt-0.5 truncate" id="t-armada">-</p>
               </div>
               <div class="data-tile rounded-xl px-3 py-2.5 flex items-center justify-between">
                 <div>
-                  <p class="text-[9px] uppercase tracking-[0.14em] text-[#599BAE] font-semibold">No. Kursi</p>
+                  <p class="text-[9px] uppercase tracking-[0.12em] text-[#599BAE] font-semibold flex items-center gap-1.5">
+                    <i class="fa-solid fa-chair text-[10px] text-[#2A5674]"></i>
+                    <span>No. Kursi</span>
+                  </p>
                   <p class="text-sm font-extrabold text-[#2A5674] leading-tight mt-0.5" id="t-kursi">-</p>
                 </div>
                 <i class="fa-solid fa-couch text-[#79BBC3] text-sm"></i>
@@ -176,7 +201,10 @@
             </div>
 
             <div class="flex items-center justify-between bg-[#2A5674] text-white rounded-2xl px-4 py-2.5 shadow-sm">
-              <span class="text-[10px] uppercase tracking-[0.16em] text-[#D1EEEA] font-medium">Harga Tiket</span>
+              <span class="text-[10px] uppercase tracking-[0.14em] text-[#D1EEEA] font-medium flex items-center gap-1.5">
+                <i class="fa-solid fa-wallet text-[#F7DF8B] text-xs"></i>
+                <span>Harga Tiket</span>
+              </span>
               <span class="text-sm font-extrabold text-[#F7DF8B] tracking-wide" id="t-harga">-</span>
             </div>
           </div>
@@ -186,7 +214,7 @@
           <div class="pt-1 flex flex-col items-center">
             <div id="qrcode" class="p-2 bg-white/95 rounded-xl border border-[#79BBC3]/60 shadow-sm"></div>
             <p id="t-qr-label" class="text-[10px] font-mono font-bold text-[#2A5674] mt-1 tracking-wider">-</p>
-            <div class="mt-2.5 text-center bg-white/88 border border-[#79BBC3]/40 rounded-xl px-3.5 py-2.5 w-full">
+            <div class="mt-2.5 text-center bg-white/90 border border-[#79BBC3]/40 rounded-xl px-3.5 py-2.5 w-full">
               <p class="text-[11px] font-bold text-[#2A5674]">Terima kasih telah memilih Mahika Trans!</p>
               <p class="text-[10px] text-[#3F7994] mt-0.5">Harap tiba 30 menit sebelum keberangkatan.</p>
             </div>
@@ -201,7 +229,7 @@
     </div>
 
     <button id="btn-download" onclick="downloadTiketPNG()" class="hidden w-full bg-[#2A5674] text-[#F7DF8B] font-bold py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2 shadow-md">
-      <i class="fa-solid fa-download"></i> Simpan / Unduh E-Tiket (PNG)
+      <i class="fa-solid fa-download"></i> Unduh E-Tiket
     </button>
   </div>
 
