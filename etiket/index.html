@@ -10,7 +10,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
     body {
@@ -188,15 +187,12 @@
                 </p>
                 <p class="text-xs font-bold text-[#2A5674] mt-0.5 truncate" id="t-armada">-</p>
               </div>
-              <div class="data-tile rounded-xl px-3 py-2.5 flex items-center justify-between">
-                <div>
-                  <p class="text-[9px] uppercase tracking-[0.12em] text-[#599BAE] font-semibold flex items-center gap-1.5">
-                    <i class="fa-solid fa-chair text-[10px] text-[#2A5674]"></i>
-                    <span>No. Kursi</span>
-                  </p>
-                  <p class="text-sm font-extrabold text-[#2A5674] leading-tight mt-0.5" id="t-kursi">-</p>
-                </div>
-                
+              <div class="data-tile rounded-xl px-3 py-2.5">
+                <p class="text-[9px] uppercase tracking-[0.12em] text-[#599BAE] font-semibold flex items-center gap-1.5">
+                  <i class="fa-solid fa-chair text-[10px] text-[#2A5674]"></i>
+                  <span>No. Kursi</span>
+                </p>
+                <p class="text-sm font-extrabold text-[#2A5674] leading-tight mt-0.5" id="t-kursi">-</p>
               </div>
             </div>
 
@@ -234,7 +230,7 @@
   </div>
 
   <script>
-    const DEFAULT_GAS_URL = 'PASTE_WEB_APP_URL_GAS_KAMU_DI_SINI';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbz-bZiipzTvm1Unr_2wJGbTRyvFcts9_0ZCgtqCc_4pQYMxSh_F4gZUCerX0RPplgCB/exec';
     const STORAGE_KEY = 'mahika_trans_data_v2';
     const GAS_KEY = 'mahika_trans_gas_url';
     let currentTicket = null;
@@ -309,11 +305,258 @@
       document.getElementById('btn-download').classList.remove('hidden');
     }
 
+    async function loadImageSafe(url) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function drawTile(ctx, x, y, w, h, label, value, valueColor = '#2A5674') {
+      ctx.save();
+      roundRectPath(ctx, x, y, w, h, 24);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#CBE3E7';
+      ctx.stroke();
+
+      ctx.save();
+      roundRectPath(ctx, x, y, w, h, 24);
+      ctx.clip();
+      ctx.fillStyle = '#3F7994';
+      ctx.fillRect(x, y, 8, h);
+      ctx.restore();
+
+      ctx.fillStyle = '#599BAE';
+      ctx.font = '700 20px Poppins, sans-serif';
+      ctx.textBaseline = 'top';
+      ctx.fillText(label.toUpperCase(), x + 28, y + 22);
+
+      ctx.fillStyle = valueColor;
+      ctx.font = '700 30px Poppins, sans-serif';
+      ctx.fillText(String(value || '-'), x + 28, y + 56);
+      ctx.restore();
+    }
+
     async function downloadTiketPNG() {
-      const el = document.getElementById('ticket-canvas');
-      const canvas = await html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#e9f4f4' });
+      if (!currentTicket) return;
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
+      const r = currentTicket;
+      const tglText = r.tanggalIndo || formatTanggalIndo(r.tanggalISO);
+      const kodeTujuan = (r.tujuan || 'DST').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() || 'DST';
+
+      const W = 900;
+      const H = 1660;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#E8F3F4';
+      ctx.fillRect(0, 0, W, H);
+
+      const pad = 36;
+      const cardW = W - pad * 2;
+      const cardH = H - pad * 2;
+
+      ctx.save();
+      roundRectPath(ctx, pad, pad, cardW, cardH, 48);
+      ctx.fillStyle = '#F3F9FA';
+      ctx.fill();
+      ctx.clip();
+
+      const headerImgEl = document.querySelector('.ticket-header-banner');
+      const headerSrc = headerImgEl ? headerImgEl.currentSrc || headerImgEl.src : '';
+      const bannerImg = headerSrc ? await loadImageSafe(headerSrc) : null;
+      const bannerH = 320;
+
+      if (bannerImg) {
+        const scale = Math.max(cardW / bannerImg.width, bannerH / bannerImg.height);
+        const dw = bannerImg.width * scale;
+        const dh = bannerImg.height * scale;
+        const dx = pad + (cardW - dw) / 2;
+        const dy = pad;
+        ctx.drawImage(bannerImg, dx, dy, dw, dh);
+      } else {
+        ctx.fillStyle = '#2A5674';
+        ctx.fillRect(pad, pad, cardW, bannerH);
+      }
+
+      let y = pad + bannerH + 34;
+      ctx.fillStyle = '#2A5674';
+      ctx.font = '800 32px Poppins, sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Detail Tiket', pad + 40, y);
+
+      ctx.font = '700 24px monospace';
+      const idText = r.id || '-';
+      const idW = ctx.measureText(idText).width + 44;
+      roundRectPath(ctx, W - pad - 40 - idW, y - 24, idW, 48, 24);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.strokeStyle = '#CBE3E7';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#3F7994';
+      ctx.fillText(idText, W - pad - 40 - idW + 22, y + 1);
+
+      y += 42;
+      const routeH = 190;
+      roundRectPath(ctx, pad + 40, y, cardW - 80, routeH, 30);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.strokeStyle = '#CBE3E7';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const midX = W / 2;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#2A5674';
+      ctx.font = '900 42px Poppins, sans-serif';
+      ctx.fillText('JOG', pad + 155, y + 78);
+      ctx.fillStyle = '#3F7994';
+      ctx.font = '600 24px Poppins, sans-serif';
+      ctx.fillText('Yogyakarta', pad + 155, y + 124);
+
+      ctx.fillStyle = '#2A5674';
+      ctx.font = '900 42px Poppins, sans-serif';
+      ctx.fillText(kodeTujuan, W - pad - 155, y + 78);
+      ctx.fillStyle = '#3F7994';
+      ctx.font = '600 24px Poppins, sans-serif';
+      ctx.fillText(r.tujuan || '-', W - pad - 155, y + 124);
+
+      ctx.font = '700 20px Poppins, sans-serif';
+      const badgeW = ctx.measureText(tglText).width + 34;
+      roundRectPath(ctx, midX - badgeW / 2, y + 26, badgeW, 40, 20);
+      ctx.fillStyle = '#D1EEEA';
+      ctx.fill();
+      ctx.fillStyle = '#2A5674';
+      ctx.fillText(tglText, midX, y + 47);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(midX - 78, y + 98, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#2A5674';
+      ctx.fill();
+
+      ctx.setLineDash([8, 8]);
+      ctx.strokeStyle = '#599BAE';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(midX - 64, y + 98);
+      ctx.lineTo(midX + 78, y + 98);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#2A5674';
+      ctx.font = '800 24px Poppins, sans-serif';
+      ctx.fillText((r.jam || '-') + ' WIB', midX, y + 144);
+      ctx.textAlign = 'left';
+
+      y += routeH + 28;
+      const gap = 24;
+      const tileW = (cardW - 80 - gap) / 2;
+      const tileH = 122;
+
+      drawTile(ctx, pad + 40, y, tileW, tileH, 'Nama', r.nama || '-');
+      drawTile(ctx, pad + 40 + tileW + gap, y, tileW, tileH, 'No. WhatsApp', r.wa || '-', '#334155');
+
+      y += tileH + gap;
+      drawTile(ctx, pad + 40, y, tileW, tileH, 'Tanggal', tglText);
+      drawTile(ctx, pad + 40 + tileW + gap, y, tileW, tileH, 'Jam', (r.jam || '-') + ' WIB');
+
+      y += tileH + gap;
+      drawTile(ctx, pad + 40, y, tileW, tileH, 'Armada', r.armada || 'Mahika Trans');
+      drawTile(ctx, pad + 40 + tileW + gap, y, tileW, tileH, 'No. Kursi', r.kursi || '-');
+
+      y += tileH + 28;
+      const priceH = 96;
+      roundRectPath(ctx, pad + 40, y, cardW - 80, priceH, 28);
+      ctx.fillStyle = '#2A5674';
+      ctx.fill();
+
+      ctx.fillStyle = '#D1EEEA';
+      ctx.font = '600 24px Poppins, sans-serif';
+      ctx.fillText('HARGA TIKET', pad + 74, y + priceH / 2 + 1);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#F7DF8B';
+      ctx.font = '800 34px Poppins, sans-serif';
+      ctx.fillText(formatRupiah(r.harga), W - pad - 74, y + priceH / 2 + 1);
+      ctx.textAlign = 'left';
+
+      y += priceH + 42;
+      ctx.save();
+      ctx.setLineDash([10, 10]);
+      ctx.strokeStyle = 'rgba(42, 86, 116, 0.45)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(pad + 26, y);
+      ctx.lineTo(W - pad - 26, y);
+      ctx.stroke();
+      ctx.restore();
+
+      const qrCanvas = document.querySelector('#qrcode canvas');
+      const qrImg = document.querySelector('#qrcode img');
+      const qrSource = qrCanvas || qrImg;
+      const qrSize = 230;
+      const qrBox = qrSize + 28;
+      const qrX = (W - qrBox) / 2;
+      const qrY = y + 36;
+
+      roundRectPath(ctx, qrX, qrY, qrBox, qrBox, 24);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.strokeStyle = '#CBE3E7';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      if (qrSource) {
+        ctx.drawImage(qrSource, qrX + 14, qrY + 14, qrSize, qrSize);
+      }
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#2A5674';
+      ctx.font = '700 24px monospace';
+      ctx.fillText(r.id || '-', W / 2, qrY + qrBox + 34);
+
+      const footY = qrY + qrBox + 72;
+      roundRectPath(ctx, pad + 40, footY, cardW - 80, 124, 24);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.strokeStyle = '#CBE3E7';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#2A5674';
+      ctx.font = '700 26px Poppins, sans-serif';
+      ctx.fillText('Terima kasih telah memilih Mahika Trans!', W / 2, footY + 46);
+      ctx.fillStyle = '#3F7994';
+      ctx.font = '500 22px Poppins, sans-serif';
+      ctx.fillText('Harap tiba 30 menit sebelum keberangkatan.', W / 2, footY + 88);
+
+      ctx.restore();
+
       const link = document.createElement('a');
-      link.download = `ETiket-${currentTicket ? currentTicket.id : 'Mahika'}.png`;
+      link.download = `ETiket-${r.id || 'Mahika'}.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
     }
