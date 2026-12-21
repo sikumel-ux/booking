@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>E-Tiket Resmi • Mahika Trans</title>
+  <meta name="theme-color" content="#2A5674" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    body {
+      background: linear-gradient(165deg, #e4f2f2 0%, #eef7f7 55%, #d9eded 100%);
+      font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+    }
+    .ticket-top-art {
+      background: linear-gradient(135deg, #1f4259 0%, #2A5674 58%, #3F7994 100%);
+    }
+    .ticket-body-art {
+      position: relative;
+      background-color: #eef7f7;
+      overflow: hidden;
+    }
+    .ticket-body-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center bottom;
+      opacity: 0.92;
+      pointer-events: none;
+    }
+    .ticket-body-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(246, 251, 251, 0.34) 0%,
+        rgba(246, 251, 251, 0.18) 50%,
+        rgba(255, 255, 255, 0.42) 100%
+      );
+      pointer-events: none;
+    }
+    .ticket-notch {
+      position: relative;
+      border-top: 1.5px dashed rgba(42, 86, 116, 0.45);
+    }
+    .ticket-notch::before,
+    .ticket-notch::after {
+      content: "";
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      background: #e9f4f4;
+      border-radius: 50%;
+      top: 50%;
+      transform: translateY(-50%);
+      box-shadow: inset 0 0 0 1px rgba(121, 187, 195, 0.25);
+    }
+    .ticket-notch::before { left: -32px; }
+    .ticket-notch::after { right: -32px; }
+    .data-tile {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(121, 187, 195, 0.38);
+      border-left: 2.5px solid #3F7994;
+      box-shadow: 0 2px 6px -2px rgba(42, 86, 116, 0.06);
+    }
+    .route-tile {
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid rgba(121, 187, 195, 0.38);
+      box-shadow: 0 3px 10px -4px rgba(42, 86, 116, 0.08);
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4">
+
+  <div class="w-full max-w-md space-y-4">
+    <div id="loading-state" class="bg-white rounded-3xl p-6 text-center shadow border border-[#79BBC3]/40">
+      <p class="font-bold text-sm text-[#2A5674]">Memuat E-Tiket...</p>
+      <p class="text-xs text-[#3F7994] mt-1">Mengambil data reservasi Mahika Trans.</p>
+    </div>
+
+    <div id="ticket-canvas" class="hidden bg-white rounded-[28px] overflow-hidden shadow-xl border border-[#79BBC3]/50">
+      <div class="ticket-top-art text-white relative">
+        <div class="px-5 pt-5 pb-9 flex flex-col items-center text-center">
+          <img
+            src="https://sikumel-ux.github.io/booking/IMG_20261219_204741.png"
+            alt="Mahika Trans"
+            crossorigin="anonymous"
+            class="h-8 max-w-[210px] object-contain"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+          />
+          <span class="hidden font-black text-base tracking-wider">MAHIKA TRANS</span>
+          <p class="text-[9px] font-bold text-[#D1EEEA] tracking-[0.2em] uppercase mt-1.5">
+            OFFICIAL RESERVATION PARTNER
+          </p>
+        </div>
+
+        <svg class="w-full h-7 block -mt-1" viewBox="0 0 400 36" preserveAspectRatio="none">
+          <path d="M0,0 L400,0 L400,7 C295,33 105,33 0,7 Z" fill="#2A5674" />
+          <path d="M0,7 C105,33 295,33 400,7" fill="none" stroke="#E8B32C" stroke-width="3.2" />
+          <path d="M0,11.5 C105,37.5 295,37.5 400,11.5" fill="none" stroke="#F7DF8B" stroke-width="1.4" stroke-opacity="0.7" />
+          <path d="M0,12.5 C105,38.5 295,38.5 400,12.5 L400,36 L0,36 Z" fill="#eef7f7" />
+        </svg>
+      </div>
+
+      <div class="ticket-body-art px-5 pb-5 space-y-4">
+        <img
+          src="https://sikumel-ux.github.io/booking/tj.png"
+          alt="Latar Tugu Jogja"
+          crossorigin="anonymous"
+          class="ticket-body-bg"
+        />
+        <div class="ticket-body-overlay"></div>
+
+        <div class="relative z-10 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm text-[#2A5674] tracking-wide">Detail Tiket</h3>
+            <span class="text-xs font-mono font-bold text-[#3F7994] bg-white/85 px-2.5 py-0.5 rounded-full border border-[#D1EEEA]" id="t-id">-</span>
+          </div>
+
+          <div class="route-tile rounded-2xl p-4">
+            <div class="grid grid-cols-3 items-center text-center gap-1">
+              <div>
+                <p class="font-black text-base text-[#2A5674] tracking-tight">JOG</p>
+                <p class="text-[10px] text-[#3F7994] font-semibold">Yogyakarta</p>
+              </div>
+              <div class="flex flex-col items-center justify-center">
+                <span class="text-[9px] font-bold text-[#2A5674] bg-[#D1EEEA] px-2 py-0.5 rounded-full leading-tight" id="t-tanggal-badge">-</span>
+                <span class="text-[10px] font-extrabold text-[#2A5674] mt-1" id="t-jam-badge">-</span>
+                <div class="w-full flex items-center gap-1 mt-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#2A5674]"></span>
+                  <span class="flex-1 border-t border-dashed border-[#599BAE]"></span>
+                  <i class="fa-solid fa-bus text-[10px] text-[#3F7994]"></i>
+                </div>
+              </div>
+              <div>
+                <p class="font-black text-base text-[#2A5674] tracking-tight truncate" id="t-tujuan-code">-</p>
+                <p class="text-[10px] text-[#3F7994] font-semibold truncate" id="t-tujuan">-</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="data-tile rounded-xl px-3 py-2.5">
+                <p class="text-[9px] uppercase tracking-[0.14em] text-[#599BAE] font-semibold">Penumpang</p>
+                <p class="text-xs font-bold text-[#2A5674] mt-0.5 truncate" id="t-nama">-</p>
+              </div>
+              <div class="data-tile rounded-xl px-3 py-2.5">
+                <p class="text-[9px] uppercase tracking-[0.14em] text-[#599BAE] font-semibold">No. WhatsApp</p>
+                <p class="text-xs font-semibold text-slate-700 mt-0.5 truncate" id="t-wa">-</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="data-tile rounded-xl px-3 py-2.5">
+                <p class="text-[9px] uppercase tracking-[0.14em] text-[#599BAE] font-semibold">Tanggal</p>
+                <p class="text-xs font-bold text-[#2A5674] mt-0.5" id="t-tanggal">-</p>
+              </div>
+              <div class="data-tile rounded-xl px-3 py-2.5">
+                <p class="text-[9px] uppercase tracking-[0.14em] text-[#599BAE] font-semibold">Jam</p>
+                <p class="text-xs font-bold text-[#2A5674] mt-0.5" id="t-jam">-</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="data-tile rounded-xl px-3 py-2.5">
+                <p class="text-[9px] uppercase tracking-[0.14em] text-[#599BAE] font-semibold">Armada</p>
+                <p class="text-xs font-bold text-[#2A5674] mt-0.5 truncate" id="t-armada">-</p>
+              </div>
+              <div class="data-tile rounded-xl px-3 py-2.5 flex items-center justify-between">
+                <div>
+                  <p class="text-[9px] uppercase tracking-[0.14em] text-[#599BAE] font-semibold">No. Kursi</p>
+                  <p class="text-sm font-extrabold text-[#2A5674] leading-tight mt-0.5" id="t-kursi">-</p>
+                </div>
+                <i class="fa-solid fa-couch text-[#79BBC3] text-sm"></i>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-[#2A5674] text-white rounded-2xl px-4 py-2.5 shadow-sm">
+              <span class="text-[10px] uppercase tracking-[0.16em] text-[#D1EEEA] font-medium">Harga Tiket</span>
+              <span class="text-sm font-extrabold text-[#F7DF8B] tracking-wide" id="t-harga">-</span>
+            </div>
+          </div>
+
+          <div class="ticket-notch my-3"></div>
+
+          <div class="pt-1 flex flex-col items-center">
+            <div id="qrcode" class="p-2 bg-white/95 rounded-xl border border-[#79BBC3]/60 shadow-sm"></div>
+            <p id="t-qr-label" class="text-[10px] font-mono font-bold text-[#2A5674] mt-1 tracking-wider">-</p>
+            <div class="mt-2.5 text-center bg-white/88 border border-[#79BBC3]/40 rounded-xl px-3.5 py-2.5 w-full">
+              <p class="text-[11px] font-bold text-[#2A5674]">Terima kasih telah memilih Mahika Trans!</p>
+              <p class="text-[10px] text-[#3F7994] mt-0.5">Harap tiba 30 menit sebelum keberangkatan.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="empty-state" class="hidden bg-white rounded-3xl p-6 text-center shadow border border-[#79BBC3]/40">
+      <p class="font-bold text-sm text-[#2A5674]">E-Tiket tidak ditemukan</p>
+      <p class="text-xs text-[#3F7994] mt-1">Periksa kembali kode booking (?id=...) atau koneksi Google Apps Script.</p>
+    </div>
+
+    <button id="btn-download" onclick="downloadTiketPNG()" class="hidden w-full bg-[#2A5674] text-[#F7DF8B] font-bold py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2 shadow-md">
+      <i class="fa-solid fa-download"></i> Simpan / Unduh E-Tiket (PNG)
+    </button>
+  </div>
+
+  <script>
+    // WAJIB diisi dengan Web App URL Google Apps Script kamu agar ?id=... bisa dibuka dari HP penumpang
+    const DEFAULT_GAS_URL = 'PASTE_WEB_APP_URL_GAS_KAMU_DI_SINI';
+    const STORAGE_KEY = 'mahika_trans_data_v2';
+    const GAS_KEY = 'mahika_trans_gas_url';
+    let currentTicket = null;
+
+    function formatTanggalIndo(isoDate) {
+      if (!isoDate) return '-';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      const bulan = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+      return `${Number(parts[2])} ${bulan[Number(parts[1]) - 1]} ${parts[0]}`;
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function findTicketInLocal(id) {
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        return list.find(r => String(r.id).trim() === String(id).trim()) || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function findTicketInGAS(id) {
+      const savedUrl = localStorage.getItem(GAS_KEY);
+      const gasUrl = (savedUrl && savedUrl.startsWith('http')) ? savedUrl : DEFAULT_GAS_URL;
+      if (!gasUrl || !gasUrl.startsWith('http')) return null;
+
+      try {
+        const sep = gasUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${gasUrl}${sep}id=${encodeURIComponent(id)}`);
+        const json = await res.json();
+        if (json.status === 'ok' && json.data) return json.data;
+      } catch (e) {
+        console.warn('Gagal ambil tiket dari GAS:', e);
+      }
+      return null;
+    }
+
+    function renderTicket(r) {
+      const tglText = r.tanggalIndo || formatTanggalIndo(r.tanggalISO);
+      document.getElementById('t-id').textContent = r.id || '-';
+      const kodeTujuan = (r.tujuan || 'DST').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() || 'DST';
+      document.getElementById('t-tujuan-code').textContent = kodeTujuan;
+      document.getElementById('t-tujuan').textContent = r.tujuan || '-';
+      document.getElementById('t-tanggal-badge').textContent = tglText;
+      document.getElementById('t-jam-badge').textContent = (r.jam || '-') + ' WIB';
+      document.getElementById('t-tanggal').textContent = tglText;
+      document.getElementById('t-jam').textContent = (r.jam || '-') + ' WIB';
+      document.getElementById('t-nama').textContent = r.nama || '-';
+      document.getElementById('t-wa').textContent = r.wa || '-';
+      document.getElementById('t-armada').textContent = r.armada || 'Mahika Trans';
+      document.getElementById('t-kursi').textContent = r.kursi || '-';
+      document.getElementById('t-harga').textContent = formatRupiah(r.harga);
+      document.getElementById('t-qr-label').textContent = r.id || '-';
+
+      const qrEl = document.getElementById('qrcode');
+      qrEl.innerHTML = '';
+      new QRCode(qrEl, {
+        text: r.id || 'MAHIKA',
+        width: 76,
+        height: 76,
+        colorDark: '#2A5674',
+        colorLight: '#ffffff'
+      });
+
+      document.getElementById('loading-state').classList.add('hidden');
+      document.getElementById('empty-state').classList.add('hidden');
+      document.getElementById('ticket-canvas').classList.remove('hidden');
+      document.getElementById('btn-download').classList.remove('hidden');
+    }
+
+    async function downloadTiketPNG() {
+      const el = document.getElementById('ticket-canvas');
+      const canvas = await html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#e9f4f4' });
+      const link = document.createElement('a');
+      link.download = `ETiket-${currentTicket ? currentTicket.id : 'Mahika'}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    (async function init() {
+      const params = new URLSearchParams(window.location.search);
+      const id = (params.get('id') || '').trim();
+
+      let ticket = null;
+      if (id) {
+        ticket = await findTicketInGAS(id) || findTicketInLocal(id);
+      }
+
+      if (ticket && ticket.id) {
+        currentTicket = ticket;
+        renderTicket(ticket);
+      } else {
+        document.getElementById('loading-state').classList.add('hidden');
+        document.getElementById('empty-state').classList.remove('hidden');
+      }
+    })();
+  </script>
+</body>
+</html>
