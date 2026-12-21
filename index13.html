@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mahika Trans</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    :root {
+      --navy: #0f2942;
+      --navy-2: #193e61;
+      --gold: #d4a017;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --ok: #15803d;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Poppins', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #fff;
+      padding: 18px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 16px rgba(15, 41, 66, 0.18);
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 14px; }
+    .head-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    .brand h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+    .brand small { color: #cbd5e1; font-size: 0.78rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    button:active, .btn:active { transform: scale(0.98); }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-soft { background: #eef2f7; color: var(--navy); }
+    .btn-wa { background: #16a34a; color: #fff; }
+    .btn-del { background: #fee2e2; color: var(--err); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 0.98rem; color: var(--navy); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      background: #fff;
+    }
+    .form-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+    .status { font-size: 0.8rem; font-weight: 500; margin-left: auto; }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 10px 9px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: #f8fafc; color: var(--navy); font-weight: 600; }
+    .row-actions { display: flex; gap: 6px; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; background: #e0f2fe; color: #0369a1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap head-row">
+      <div class="brand">
+        <h1><i class="fa-solid fa-bus"></i> Mahika Trans — Admin Reservasi</h1>
+        <small>Jl. Ring Road Selatan No. 144C Dongkelan • WA 081211407667</small>
+      </div>
+      <div class="actions">
+        <button class="btn-gold" id="btnSync" type="button"><i class="fa-solid fa-rotate"></i> Sync GAS</button>
+        <button class="btn-soft" id="btnReset" type="button"><i class="fa-solid fa-plus"></i> Booking Baru</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h2><i class="fa-solid fa-pen-to-square"></i> Form Reservasi Penumpang</h2>
+      <form id="bookingForm">
+        <div class="grid">
+          <div>
+            <label for="id">Kode Booking</label>
+            <input id="id" name="id" placeholder="MHK-001" required />
+          </div>
+          <div>
+            <label for="nama">Nama Penumpang</label>
+            <input id="nama" name="nama" placeholder="Nama lengkap" required />
+          </div>
+          <div>
+            <label for="wa">No. WhatsApp</label>
+            <input id="wa" name="wa" placeholder="0812xxxxxxxx" required />
+          </div>
+          <div>
+            <label for="tujuan">Tujuan</label>
+            <input id="tujuan" name="tujuan" placeholder="Jogja - Jakarta" required />
+          </div>
+          <div>
+            <label for="tanggalISO">Tanggal Berangkat</label>
+            <input id="tanggalISO" name="tanggalISO" type="date" required />
+          </div>
+          <div>
+            <label for="jam">Jam (24 Jam)</label>
+            <input id="jam" name="jam" placeholder="12:30" required />
+          </div>
+          <div>
+            <label for="armada">Armada</label>
+            <input id="armada" name="armada" placeholder="Executive / PO" required />
+          </div>
+          <div>
+            <label for="kursi">Kursi</label>
+            <input id="kursi" name="kursi" placeholder="1A, 1B" />
+          </div>
+          <div>
+            <label for="harga">Harga (Rp)</label>
+            <input id="harga" name="harga" type="number" min="0" step="1000" value="0" />
+          </div>
+          <div>
+            <label for="komisi">Komisi (Rp)</label>
+            <input id="komisi" name="komisi" type="number" min="0" step="1000" value="0" />
+          </div>
+        </div>
+        <div class="form-foot">
+          <button class="btn-navy" type="submit"><i class="fa-solid fa-floppy-disk"></i> Simpan &amp; Sync</button>
+          <span id="statusText" class="status">Siap</span>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <h2 style="margin:0;"><i class="fa-solid fa-list"></i> Daftar Reservasi (<span id="countData">0</span>)</h2>
+        <input id="searchInput" placeholder="Cari ID, nama, WA, tujuan..." style="max-width:280px;" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nama</th>
+              <th>WA</th>
+              <th>Tujuan</th>
+              <th>Tanggal</th>
+              <th>Jam</th>
+              <th>Armada</th>
+              <th>Kursi</th>
+              <th>Harga</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyData"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbz-bZiipzTvm1Unr_2wJGbTRyvFcts9_0ZCgtqCc_4pQYMxSh_F4gZUCerX0RPplgCB/exec';
+    const STORAGE_KEY = 'mahika_trans_bookings_v1';
+
+    let bookings = [];
+
+    function normalizeJam(val) {
+      const str = String(val || '').trim();
+      if (!str) return '';
+      const iso = str.match(/1899-12-30T(\d{2}:\d{2})/);
+      if (iso) return iso[1];
+      const ampm = str.match(/^(\d{1,2})[:.](\d{2})\s*(AM|PM)$/i);
+      if (ampm) {
+        let h = parseInt(ampm[1], 10);
+        const p = ampm[3].toUpperCase();
+        if (p === 'PM' && h < 12) h += 12;
+        if (p === 'AM' && h === 12) h = 0;
+        return String(h).padStart(2, '0') + ':' + ampm[2];
+      }
+      const hm = str.match(/(\d{1,2})[:.](\d{2})/);
+      if (hm) return String(hm[1]).padStart(2, '0') + ':' + hm[2];
+      return str;
+    }
+
+    function normalizeWa(val) {
+      let str = String(val || '').trim();
+      if (!str) return '';
+      if (/^\d+(\.\d+)?e\+\d+$/i.test(str)) str = Number(str).toFixed(0);
+      const digits = str.replace(/\D/g, '');
+      if (!digits) return '';
+      return digits.startsWith('8') ? '0' + digits : digits;
+    }
+
+    function formatTanggalIndo(iso) {
+      if (!iso) return '';
+      const parts = String(iso).split('-');
+      if (parts.length !== 3) return iso;
+      const bulan = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const d = parseInt(parts[2], 10);
+      const m = parseInt(parts[1], 10) - 1;
+      const y = parts[0];
+      return bulan[m] ? `${d} ${bulan[m]} ${y}` : iso;
+    }
+
+    function formatRupiah(num) {
+      const n = Number(num) || 0;
+      return 'Rp ' + n.toLocaleString('id-ID');
+    }
+
+    function getTicketUrl(id) {
+      const base = new URL('./etiket/', window.location.href).href;
+      return `${base}?id=${encodeURIComponent(String(id || '').trim().toUpperCase())}`;
+    }
+
+    function getSapaanWaktu(jamStr) {
+      const match = String(jamStr || '').match(/(\d{1,2})[:.](\d{2})/);
+      const hour = match ? parseInt(match[1], 10) : new Date().getHours();
+      if (hour >= 4 && hour < 11) return 'Selamat pagi';
+      if (hour >= 11 && hour < 15) return 'Selamat siang';
+      if (hour >= 15 && hour < 18) return 'Selamat sore';
+      return 'Selamat malam';
+    }
+
+    function kirimWhatsApp(ticket) {
+      if (!ticket) return;
+
+      let phone = normalizeWa(ticket.wa);
+      if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+
+      const jamBersih = normalizeJam(ticket.jam);
+      const sapaan = getSapaanWaktu(jamBersih);
+      const linkEtiket = getTicketUrl(ticket.id);
+      const jamTampil = jamBersih ? `${jamBersih} WIB` : '-';
+
+      const pesan =
+        `${sapaan}, *${ticket.nama || '-'}*\n` +
+        `Berikut adalah bukti pemesanan tiket Anda.\n\n` +
+        `Nama: ${ticket.nama || '-'}\n` +
+        `Tanggal Berangkat: ${ticket.tanggalIndo || formatTanggalIndo(ticket.tanggalISO) || '-'}\n` +
+        `Armada: ${ticket.armada || '-'}\n` +
+        `Jam: ${jamTampil}\n\n` +
+        `Kode Booking: *${ticket.id || '-'}*\n` +
+        `----------------------------------------\n` +
+        `${linkEtiket}\n` +
+        `----------------------------------------\n\n` +
+        `Terimakasih.`;
+
+      const waUrl = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(pesan)}`
+        : `https://wa.me/?text=${encodeURIComponent(pesan)}`;
+
+      window.open(waUrl, '_blank');
+    }
+
+    function setStatus(msg, type = '') {
+      const el = document.getElementById('statusText');
+      el.textContent = msg;
+      el.className = 'status ' + type;
+    }
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        bookings = raw ? JSON.parse(raw) : [];
+      } catch (_) {
+        bookings = [];
+      }
+    }
+
+    function sanitizeRecord(item) {
+      const id = String(item.id || '').trim().toUpperCase();
+      const tanggalISO = String(item.tanggalISO || '').trim();
+      return {
+        id,
+        tanggalISO,
+        tanggalIndo: item.tanggalIndo || formatTanggalIndo(tanggalISO),
+        jam: normalizeJam(item.jam),
+        tujuan: String(item.tujuan || '').trim(),
+        nama: String(item.nama || '').trim(),
+        wa: normalizeWa(item.wa),
+        armada: String(item.armada || '').trim(),
+        kursi: String(item.kursi || '').trim(),
+        harga: Number(item.harga) || 0,
+        komisi: Number(item.komisi) || 0,
+        updatedAt: item.updatedAt || new Date().toISOString()
+      };
+    }
+
+    function renderTable() {
+      const q = String(document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const tbody = document.getElementById('tbodyData');
+
+      const filtered = bookings.filter(item => {
+        if (!q) return true;
+        return [item.id, item.nama, item.wa, item.tujuan, item.armada, item.kursi]
+          .some(v => String(v || '').toLowerCase().includes(q));
+      });
+
+      document.getElementById('countData').textContent = filtered.length;
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#6b7280;">Belum ada data reservasi.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => `
+        <tr>
+          <td><span class="pill">${item.id}</span></td>
+          <td>${item.nama}</td>
+          <td>${item.wa}</td>
+          <td>${item.tujuan}</td>
+          <td>${item.tanggalIndo || item.tanggalISO}</td>
+          <td>${item.jam ? item.jam + ' WIB' : '-'}</td>
+          <td>${item.armada}</td>
+          <td>${item.kursi || '-'}</td>
+          <td>${formatRupiah(item.harga)}</td>
+          <td>
+            <div class="row-actions">
+              <button class="btn-wa" type="button" onclick="onWa('${item.id}')" title="Kirim WA"><i class="fa-brands fa-whatsapp"></i></button>
+              <a class="btn btn-soft" href="${getTicketUrl(item.id)}" target="_blank" title="Buka E-Tiket"><i class="fa-solid fa-ticket"></i></a>
+              <button class="btn-soft" type="button" onclick="onEdit('${item.id}')" title="Edit"><i class="fa-solid fa-pen"></i></button>
+              <button class="btn-del" type="button" onclick="onDelete('${item.id}')" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function tarikDariGAS() {
+      if (!GAS_URL || GAS_URL.includes('GANTI_DENGAN_DEPLOYMENT_ID_KAMU')) {
+        setStatus('GAS_URL belum diisi', 'err');
+        return;
+      }
+      setStatus('Menyinkronkan dari GAS...');
+      try {
+        const res = await fetch(GAS_URL, { cache: 'no-store' });
+        const json = await res.json();
+        if (json.status !== 'ok' || !Array.isArray(json.data)) {
+          throw new Error(json.message || 'Respon GAS tidak valid');
+        }
+        bookings = json.data.map(sanitizeRecord).filter(r => r.id);
+        saveLocal();
+        renderTable();
+        setStatus(`Sinkron sukses (${bookings.length} data)`, 'ok');
+      } catch (err) {
+        setStatus('Gagal sync: ' + err.message, 'err');
+      }
+    }
+
+    async function kirimKeGAS(action, data) {
+      if (!GAS_URL || GAS_URL.includes('GANTI_DENGAN_DEPLOYMENT_ID_KAMU')) return;
+      await fetch(GAS_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, data })
+      });
+    }
+
+    function resetForm() {
+      document.getElementById('bookingForm').reset();
+      document.getElementById('harga').value = 0;
+      document.getElementById('komisi').value = 0;
+      document.getElementById('id').focus();
+    }
+
+    window.onWa = function(id) {
+      const found = bookings.find(b => b.id === id);
+      if (found) kirimWhatsApp(found);
+    };
+
+    window.onEdit = function(id) {
+      const found = bookings.find(b => b.id === id);
+      if (!found) return;
+      ['id', 'nama', 'wa', 'tujuan', 'tanggalISO', 'jam', 'armada', 'kursi', 'harga', 'komisi'].forEach(k => {
+        const el = document.getElementById(k);
+        if (el) el.value = found[k] ?? '';
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.onDelete = async function(id) {
+      if (!confirm(`Hapus booking ${id}?`)) return;
+      bookings = bookings.filter(b => b.id !== id);
+      saveLocal();
+      renderTable();
+      try {
+        await kirimKeGAS('delete', { id });
+        setStatus(`Booking ${id} dihapus`, 'ok');
+      } catch (err) {
+        setStatus('Hapus lokal ok, gagal sync GAS: ' + err.message, 'err');
+      }
+    };
+
+    document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const record = sanitizeRecord(Object.fromEntries(fd.entries()));
+      if (!record.id) return;
+
+      const idx = bookings.findIndex(b => b.id === record.id);
+      if (idx >= 0) bookings[idx] = record;
+      else bookings.unshift(record);
+
+      saveLocal();
+      renderTable();
+
+      try {
+        await kirimKeGAS('upsert', record);
+        setStatus(`Tersimpan: ${record.id}`, 'ok');
+      } catch (err) {
+        setStatus('Tersimpan lokal, gagal sync GAS: ' + err.message, 'err');
+      }
+    });
+
+    document.getElementById('btnSync').addEventListener('click', tarikDariGAS);
+    document.getElementById('btnReset').addEventListener('click', resetForm);
+    document.getElementById('searchInput').addEventListener('input', renderTable);
+
+    loadLocal();
+    renderTable();
+    tarikDariGAS();
+  </script>
+</body>
+</html>
