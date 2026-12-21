@@ -18,8 +18,12 @@
       font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
     }
-    .ticket-top-art {
-      background: linear-gradient(135deg, #1f4259 0%, #2A5674 58%, #3F7994 100%);
+    .ticket-header-banner {
+      width: 100%;
+      height: 168px;
+      object-fit: cover;
+      object-position: center 22%;
+      display: block;
     }
     .ticket-body-art {
       position: relative;
@@ -87,30 +91,17 @@
     </div>
 
     <div id="ticket-canvas" class="hidden bg-white rounded-[28px] overflow-hidden shadow-xl border border-[#79BBC3]/50">
-      <div class="ticket-top-art text-white relative">
-        <div class="px-5 pt-5 pb-9 flex flex-col items-center text-center">
-          <img
-            src="https://sikumel-ux.github.io/booking/IMG_20261219_204741.png"
-            alt="Mahika Trans"
-            crossorigin="anonymous"
-            class="h-8 max-w-[210px] object-contain"
-            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
-          />
-          <span class="hidden font-black text-base tracking-wider">MAHIKA TRANS</span>
-          <p class="text-[9px] font-bold text-[#D1EEEA] tracking-[0.2em] uppercase mt-1.5">
-            OFFICIAL RESERVATION PARTNER
-          </p>
-        </div>
-
-        <svg class="w-full h-7 block -mt-1" viewBox="0 0 400 36" preserveAspectRatio="none">
-          <path d="M0,0 L400,0 L400,7 C295,33 105,33 0,7 Z" fill="#2A5674" />
-          <path d="M0,7 C105,33 295,33 400,7" fill="none" stroke="#E8B32C" stroke-width="3.2" />
-          <path d="M0,11.5 C105,37.5 295,37.5 400,11.5" fill="none" stroke="#F7DF8B" stroke-width="1.4" stroke-opacity="0.7" />
-          <path d="M0,12.5 C105,38.5 295,38.5 400,12.5 L400,36 L0,36 Z" fill="#eef7f7" />
-        </svg>
+      <!-- HEADER BANNER GAMBAR -->
+      <div class="bg-[#eef7f7] overflow-hidden">
+        <img
+          src="https://sikumel-ux.github.io/booking/header-etiket.png"
+          alt="Mahika Trans Official Reservation Partner"
+          crossorigin="anonymous"
+          class="ticket-header-banner"
+        />
       </div>
 
-      <div class="ticket-body-art px-5 pb-5 space-y-4">
+      <div class="ticket-body-art px-5 pt-2 pb-5 space-y-4">
         <img
           src="https://sikumel-ux.github.io/booking/tj.png"
           alt="Latar Tugu Jogja"
@@ -215,7 +206,6 @@
   </div>
 
   <script>
-    // WAJIB diisi dengan Web App URL Google Apps Script kamu agar ?id=... bisa dibuka dari HP penumpang
     const DEFAULT_GAS_URL = 'PASTE_WEB_APP_URL_GAS_KAMU_DI_SINI';
     const STORAGE_KEY = 'mahika_trans_data_v2';
     const GAS_KEY = 'mahika_trans_gas_url';
