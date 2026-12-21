@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Export Icon PWA</title>
+</head>
+<body style="font-family:sans-serif;padding:24px;">
+  <h3>Export Icon</h3>
+  <input type="file" id="fileInput" accept="image/*" />
+  <div style="margin-top:16px;display:flex;gap:12px;">
+    <button id="dl192" disabled>Download 192x192</button>
+    <button id="dl512" disabled>Download 512x512</button>
+  </div>
+  <canvas id="c" style="display:none;"></canvas>
+  <script>
+    const img = new Image();
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const dl192 = document.getElementById('dl192');
+    const dl512 = document.getElementById('dl512');
+
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      img.onload = () => {
+        dl192.disabled = false;
+        dl512.disabled = false;
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    function exportSize(size, name) {
+      canvas.width = size;
+      canvas.height = size;
+      ctx.clearRect(0, 0, size, size);
+      ctx.drawImage(img, 0, 0, size, size);
+      const a = document.createElement('a');
+      a.download = name;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    }
+
+    dl192.onclick = () => exportSize(192, 'icon-192.png');
+    dl512.onclick = () => exportSize(512, 'icon-512.png');
+  </script>
+</body>
+</html>
