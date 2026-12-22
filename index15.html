@@ -120,7 +120,8 @@
         </div>
         <div>
           <label class="text-[11px] font-bold text-[#3F7994] uppercase tracking-wide ml-1">Kursi</label>
-          <input id="f-kursi" type="text" placeholder="1A" class="input-box w-full rounded-xl px-3.5 py-2.5 text-sm mt-1 uppercase" />
+          <input id="f-kursi" type="text" placeholder="1, 2 atau 1A-1B" class="input-box w-full rounded-xl px-3.5 py-2.5 text-sm mt-1 uppercase" />
+          <p id="kursi-count-preview" class="text-[10px] text-[#2A5674] font-semibold mt-1 ml-1">Terhitung: 1 kursi</p>
         </div>
       </div>
 
@@ -136,12 +137,12 @@
 
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="text-[11px] font-bold text-[#3F7994] uppercase tracking-wide ml-1">Harga (Rp)</label>
+          <label class="text-[11px] font-bold text-[#3F7994] uppercase tracking-wide ml-1">Harga / Kursi (Rp)</label>
           <input id="f-harga" type="number" placeholder="250000" class="input-box w-full rounded-xl px-3.5 py-2.5 text-sm mt-1" />
         </div>
         <div>
           <label class="text-[11px] font-bold text-[#2A5674] uppercase tracking-wide ml-1">
-            <i class="fa-solid fa-lock text-[9px] text-[#E8B32C] mr-1"></i>Komisi (Admin)
+            <i class="fa-solid fa-lock text-[9px] text-[#E8B32C] mr-1"></i>Komisi / Kursi
           </label>
           <input id="f-komisi" type="number" placeholder="50000" class="input-box w-full rounded-xl px-3.5 py-2.5 text-sm mt-1" />
         </div>
@@ -328,6 +329,46 @@
     document.getElementById('f-tanggal').value = todayISO;
     document.getElementById('gas-url-input').value = getActiveGasUrl();
 
+    function parseSeatCount(kursiStr) {
+      const raw = String(kursiStr || '').trim().toUpperCase();
+      if (!raw) return 1;
+
+      const tokens = raw.match(/[A-Z0-9]+\s*[-–—]\s*[A-Z0-9]+|[A-Z0-9]+/g);
+      if (!tokens || !tokens.length) return 1;
+
+      let total = 0;
+      for (const token of tokens) {
+        const rangeMatch = token.match(/^([A-Z0-9]+)\s*[-–—]\s*([A-Z0-9]+)$/);
+        if (rangeMatch) {
+          const start = rangeMatch[1];
+          const end = rangeMatch[2];
+          if (/^\d+$/.test(start) && /^\d+$/.test(end)) {
+            const a = parseInt(start, 10);
+            const b = parseInt(end, 10);
+            if (b >= a && (b - a) < 20) {
+              total += (b - a + 1);
+            } else {
+              total += 2;
+            }
+          } else {
+            // Rentang berkode/huruf seperti 1A-1B atau 1A-2A -> 2 kursi
+            total += 2;
+          }
+        } else {
+          total += 1;
+        }
+      }
+
+      return Math.max(1, total);
+    }
+
+    function getRecordSeatCount(record) {
+      if (record && Number(record.jumlahKursi) > 0) {
+        return Number(record.jumlahKursi);
+      }
+      return parseSeatCount(record && record.kursi);
+    }
+
     function formatTanggalIndo(isoDate) {
       if (!isoDate) return '-';
       const parts = String(isoDate).split('-');
@@ -368,6 +409,14 @@
     document.getElementById('f-tanggal').addEventListener('change', updateTglPreview);
     updateTglPreview();
 
+    function updateKursiPreview() {
+      const kursiVal = document.getElementById('f-kursi').value;
+      const count = parseSeatCount(kursiVal);
+      document.getElementById('kursi-count-preview').textContent = `Terhitung: ${count} kursi`;
+    }
+    document.getElementById('f-kursi').addEventListener('input', updateKursiPreview);
+    updateKursiPreview();
+
     function getData() {
       try {
         return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -404,24 +453,28 @@
       const list = getData().filter(r => r.tanggalISO === todayISO)
         .sort((a, b) => parseDepartureDateTime(a.tanggalISO, a.jam) - parseDepartureDateTime(b.tanggalISO, b.jam));
 
-      document.getElementById('home-today-badge').textContent = `${list.length} Pax`;
+      const totalPaxToday = list.reduce((s, r) => s + getRecordSeatCount(r), 0);
+      document.getElementById('home-today-badge').textContent = `${totalPaxToday} Pax`;
       const el = document.getElementById('home-today-list');
       if (!list.length) {
         el.innerHTML = '<div class="bg-[#f2f9f8] border border-dashed border-[#79BBC3] rounded-2xl p-4 text-center text-xs text-[#3F7994]">Belum ada keberangkatan hari ini.</div>';
         return;
       }
-      el.innerHTML = list.map(r => `
-        <div onclick="kirimWhatsAppById('${r.id}')" class="bg-[#f2f9f8] border border-[#79BBC3]/50 rounded-2xl p-3 flex items-center justify-between cursor-pointer">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-[#2A5674] text-[#F7DF8B] font-black text-xs flex items-center justify-center">${r.kursi || '-'}</div>
-            <div>
-              <p class="font-bold text-xs text-[#2A5674]">${r.nama}</p>
-              <p class="text-[10px] text-[#3F7994]">${r.tujuan} • ${r.jam} WIB</p>
+      el.innerHTML = list.map(r => {
+        const jml = getRecordSeatCount(r);
+        return `
+          <div onclick="kirimWhatsAppById('${r.id}')" class="bg-[#f2f9f8] border border-[#79BBC3]/50 rounded-2xl p-3 flex items-center justify-between cursor-pointer">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-[#2A5674] text-[#F7DF8B] font-black text-xs flex items-center justify-center">${r.kursi || '-'}</div>
+              <div>
+                <p class="font-bold text-xs text-[#2A5674]">${r.nama} <span class="text-[10px] font-semibold text-[#3F7994]">(${jml} org)</span></p>
+                <p class="text-[10px] text-[#3F7994]">${r.tujuan} • ${r.jam} WIB</p>
+              </div>
             </div>
+            <span class="text-[10px] font-bold text-[#2A5674]">Kirim WA →</span>
           </div>
-          <span class="text-[10px] font-bold text-[#2A5674]">Kirim WA →</span>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     async function simpanDanBuatTiket() {
@@ -430,8 +483,8 @@
       const kursi = document.getElementById('f-kursi').value.trim().toUpperCase();
       const armada = document.getElementById('f-armada').value.trim() || 'Mahika Trans';
       const tujuan = document.getElementById('f-tujuan').value.trim();
-      const harga = Number(document.getElementById('f-harga').value) || 0;
-      const komisi = Number(document.getElementById('f-komisi').value) || 0;
+      const hargaSatuan = Number(document.getElementById('f-harga').value) || 0;
+      const komisiSatuan = Number(document.getElementById('f-komisi').value) || 0;
       const tanggalISO = document.getElementById('f-tanggal').value;
       const jam = document.getElementById('f-jam').value.trim() || '17:30';
 
@@ -440,8 +493,26 @@
         return;
       }
 
+      const jumlahKursi = parseSeatCount(kursi);
+      const harga = hargaSatuan * jumlahKursi;
+      const komisi = komisiSatuan * jumlahKursi;
+
       const id = 'MT-' + Date.now().toString().slice(-6);
-      const record = { id, nama, wa, kursi, armada, tujuan, harga, komisi, tanggalISO, tanggalIndo: formatTanggalIndo(tanggalISO), jam };
+      const record = {
+        id,
+        nama,
+        wa,
+        kursi,
+        jumlahKursi,
+        armada,
+        tujuan,
+        hargaSatuan,
+        harga,
+        komisi,
+        tanggalISO,
+        tanggalIndo: formatTanggalIndo(tanggalISO),
+        jam
+      };
 
       const list = getData();
       list.unshift(record);
@@ -483,11 +554,13 @@
       const sapaan = getSapaanWaktu(ticket.jam);
       const linkEtiket = getTicketUrl(ticket.id);
       const jamTampil = ticket.jam ? `${ticket.jam} WIB` : '-';
+      const jml = getRecordSeatCount(ticket);
 
       const pesan =
         `${sapaan}, *${ticket.nama || '-'}*\n` +
         `Berikut adalah bukti pemesanan tiket Anda.\n\n` +
         `Nama: ${ticket.nama || '-'}\n` +
+        `Kursi: ${ticket.kursi || '-'} (${jml} orang)\n` +
         `Tanggal Berangkat: ${ticket.tanggalIndo || ticket.tanggalISO || '-'}\n` +
         `Armada: ${ticket.armada || '-'}\n` +
         `Jam: ${jamTampil}\n\n` +
@@ -542,29 +615,32 @@
         el.innerHTML = '<div class="glass-card rounded-2xl p-6 text-center text-xs text-[#3F7994]">Tidak ada jadwal keberangkatan mendatang.</div>';
         return;
       }
-      el.innerHTML = upcoming.map(r => `
-        <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-2">
-          <div onclick="kirimWhatsAppById('${r.id}')" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
-            <div class="w-11 h-11 rounded-xl bg-[#2A5674] text-[#F7DF8B] font-black text-sm flex items-center justify-center shrink-0">${r.kursi || '-'}</div>
-            <div class="min-w-0">
-              <p class="font-bold text-sm text-[#2A5674] truncate">${r.nama}</p>
-              <p class="text-[11px] text-[#3F7994] truncate">${r.tujuan} • ${r.tanggalIndo} ${r.jam}</p>
+      el.innerHTML = upcoming.map(r => {
+        const jml = getRecordSeatCount(r);
+        return `
+          <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-2">
+            <div onclick="kirimWhatsAppById('${r.id}')" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
+              <div class="w-11 h-11 rounded-xl bg-[#2A5674] text-[#F7DF8B] font-black text-sm flex items-center justify-center shrink-0">${r.kursi || '-'}</div>
+              <div class="min-w-0">
+                <p class="font-bold text-sm text-[#2A5674] truncate">${r.nama} <span class="text-[11px] font-semibold text-[#3F7994]">(${jml} org)</span></p>
+                <p class="text-[11px] text-[#3F7994] truncate">${r.tujuan} • ${r.tanggalIndo} ${r.jam}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <a href="${getTicketUrl(r.id)}" target="_blank" title="Buka E-Tiket" class="w-9 h-9 rounded-xl bg-[#D1EEEA] text-[#2A5674] flex items-center justify-center">
+                <i class="fa-solid fa-ticket text-xs"></i>
+              </a>
+              <button
+                onclick="hapusPenumpang('${r.id}', '${(r.nama || '').replace(/'/g, "\\'")}')"
+                title="Hapus penumpang & komisi"
+                class="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center transition"
+              >
+                <i class="fa-solid fa-trash text-xs"></i>
+              </button>
             </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <a href="${getTicketUrl(r.id)}" target="_blank" title="Buka E-Tiket" class="w-9 h-9 rounded-xl bg-[#D1EEEA] text-[#2A5674] flex items-center justify-center">
-              <i class="fa-solid fa-ticket text-xs"></i>
-            </a>
-            <button
-              onclick="hapusPenumpang('${r.id}', '${(r.nama || '').replace(/'/g, "\\'")}')"
-              title="Hapus penumpang & komisi"
-              class="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center transition"
-            >
-              <i class="fa-solid fa-trash text-xs"></i>
-            </button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function renderKomisi() {
@@ -579,7 +655,7 @@
         .filter(r => String(r.tanggalISO || '').startsWith(select.value))
         .sort((a, b) => String(b.tanggalISO || '').localeCompare(String(a.tanggalISO || '')));
 
-      const totalPax = filtered.reduce((s, r) => s + (Number(r.jumlahKursi) || 1), 0);
+      const totalPax = filtered.reduce((s, r) => s + getRecordSeatCount(r), 0);
       const totalOmzet = filtered.reduce((s, r) => s + (Number(r.harga) || 0), 0);
       const totalKomisi = filtered.reduce((s, r) => s + (Number(r.komisi) || 0), 0);
 
@@ -602,7 +678,7 @@
       tbody.innerHTML = filtered.map(r => {
         const tgl = formatTanggalPendek(r.tanggalISO);
         const nama = r.nama || '-';
-        const jml = Number(r.jumlahKursi) || 1;
+        const jml = getRecordSeatCount(r);
         const tujuan = r.tujuan || '-';
         const komisi = formatRupiah(r.komisi);
 
@@ -633,19 +709,25 @@
         const res = await fetch(url);
         const json = await res.json();
         if (json.status === 'ok' && Array.isArray(json.data)) {
-          const normalized = json.data.map(r => ({
-            id: String(r.id || '').trim(),
-            nama: r.nama || '',
-            wa: String(r.wa || ''),
-            kursi: r.kursi || '',
-            armada: r.armada || 'Mahika Trans',
-            tujuan: r.tujuan || '',
-            harga: Number(r.harga) || 0,
-            komisi: Number(r.komisi) || 0,
-            tanggalISO: String(r.tanggalISO || '').slice(0, 10),
-            tanggalIndo: r.tanggalIndo || formatTanggalIndo(String(r.tanggalISO || '').slice(0, 10)),
-            jam: String(r.jam || '')
-          }));
+          const normalized = json.data.map(r => {
+            const kursi = r.kursi || '';
+            const jumlahKursi = Number(r.jumlahKursi) > 0 ? Number(r.jumlahKursi) : parseSeatCount(kursi);
+            return {
+              id: String(r.id || '').trim(),
+              nama: r.nama || '',
+              wa: String(r.wa || ''),
+              kursi,
+              jumlahKursi,
+              armada: r.armada || 'Mahika Trans',
+              tujuan: r.tujuan || '',
+              hargaSatuan: Number(r.hargaSatuan) || 0,
+              harga: Number(r.harga) || 0,
+              komisi: Number(r.komisi) || 0,
+              tanggalISO: String(r.tanggalISO || '').slice(0, 10),
+              tanggalIndo: r.tanggalIndo || formatTanggalIndo(String(r.tanggalISO || '').slice(0, 10)),
+              jam: String(r.jam || '')
+            };
+          });
           setData(normalized);
           renderHome();
           renderManifes();
