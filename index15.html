@@ -184,7 +184,7 @@
 
     <!-- PAGE 4: KOMISI -->
     <section id="page-komisi" class="hidden space-y-3.5">
-      <div class="glass-card rounded-3xl p-5 space-y-3 border-t-4 border-t-[#E8B32C]">
+      <div class="glass-card rounded-3xl p-4 space-y-3 border-t-4 border-t-[#E8B32C]">
         <div class="flex items-center justify-between">
           <h2 class="font-bold text-[#2A5674] text-sm uppercase tracking-wider">Pendapatan Komisi</h2>
           <select id="filter-bulan" onchange="renderKomisi()" class="text-xs bg-[#D1EEEA] text-[#2A5674] font-bold rounded-lg px-2 py-1 border border-[#79BBC3]"></select>
@@ -208,23 +208,30 @@
           <p class="text-[10px] font-bold text-[#3F7994] uppercase tracking-wider">Rincian Transaksi</p>
           <div class="bg-[#f2f9f8] border border-[#79BBC3]/40 rounded-2xl overflow-hidden">
             <div class="max-h-64 overflow-y-auto">
-              <table class="w-full text-[11px] border-collapse">
+              <table class="w-full table-fixed text-[10.5px] border-collapse">
+                <colgroup>
+                  <col class="w-[17%]" />
+                  <col class="w-[25%]" />
+                  <col class="w-[11%]" />
+                  <col class="w-[22%]" />
+                  <col class="w-[25%]" />
+                </colgroup>
                 <thead class="bg-[#2A5674] text-[#F7DF8B] sticky top-0 z-10">
                   <tr>
-                    <th class="py-2 px-2 text-left font-bold">Tgl</th>
-                    <th class="py-2 px-2 text-left font-bold">Nama</th>
-                    <th class="py-2 px-1.5 text-center font-bold">Jumlah</th>
-                    <th class="py-2 px-2 text-left font-bold">Tujuan</th>
-                    <th class="py-2 px-2 text-right font-bold">Komisi</th>
+                    <th class="py-2 px-1.5 text-left font-bold">Tgl</th>
+                    <th class="py-2 px-1.5 text-left font-bold">Nama</th>
+                    <th class="py-2 px-1 text-center font-bold">Jml</th>
+                    <th class="py-2 px-1.5 text-left font-bold">Tujuan</th>
+                    <th class="py-2 px-1.5 text-right font-bold">Komisi</th>
                   </tr>
                 </thead>
                 <tbody id="komisi-tbody" class="divide-y divide-[#79BBC3]/25 text-[#2A5674]"></tbody>
                 <tfoot class="bg-[#D1EEEA] text-[#2A5674] font-extrabold border-t-2 border-[#2A5674]/25 sticky bottom-0 z-10">
                   <tr>
-                    <td colspan="2" class="py-2 px-2 text-left uppercase text-[10px] tracking-wide">Total</td>
-                    <td id="table-total-pax" class="py-2 px-1.5 text-center whitespace-nowrap">0</td>
-                    <td class="py-2 px-2"></td>
-                    <td id="table-total-komisi" class="py-2 px-2 text-right whitespace-nowrap">Rp 0</td>
+                    <td colspan="2" class="py-2 px-1.5 text-left uppercase text-[9.5px] tracking-wide">Total</td>
+                    <td id="table-total-pax" class="py-2 px-1 text-center whitespace-nowrap">0</td>
+                    <td class="py-2 px-1.5"></td>
+                    <td id="table-total-komisi" class="py-2 px-1.5 text-right whitespace-nowrap">Rp 0</td>
                   </tr>
                 </tfoot>
               </table>
@@ -329,14 +336,11 @@
       return `${Number(parts[2])} ${bulan[Number(parts[1]) - 1]} ${parts[0]}`;
     }
 
-    function formatTanggalPanjang(isoDate) {
+    function formatTanggalPendek(isoDate) {
       if (!isoDate) return '-';
       const parts = String(isoDate).split('-');
       if (parts.length !== 3) return isoDate;
-      const bulan = [
-        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-      ];
+      const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
       return `${Number(parts[2])} ${bulan[Number(parts[1]) - 1]}`;
     }
 
@@ -596,7 +600,7 @@
       }
 
       tbody.innerHTML = filtered.map(r => {
-        const tgl = formatTanggalPanjang(r.tanggalISO);
+        const tgl = formatTanggalPendek(r.tanggalISO);
         const nama = r.nama || '-';
         const jml = Number(r.jumlahKursi) || 1;
         const tujuan = r.tujuan || '-';
@@ -604,11 +608,11 @@
 
         return `
           <tr class="hover:bg-[#D1EEEA]/35">
-            <td class="py-2 px-2 whitespace-nowrap font-medium">${tgl}</td>
-            <td class="py-2 px-2 max-w-[84px] truncate" title="${nama}">${nama}</td>
-            <td class="py-2 px-1.5 text-center whitespace-nowrap">${jml}</td>
-            <td class="py-2 px-2 max-w-[78px] truncate" title="${tujuan}">${tujuan}</td>
-            <td class="py-2 px-2 text-right whitespace-nowrap font-bold">${komisi}</td>
+            <td class="py-2 px-1.5 whitespace-nowrap font-medium">${tgl}</td>
+            <td class="py-2 px-1.5 truncate" title="${nama}">${nama}</td>
+            <td class="py-2 px-1 text-center whitespace-nowrap">${jml}</td>
+            <td class="py-2 px-1.5 truncate" title="${tujuan}">${tujuan}</td>
+            <td class="py-2 px-1.5 text-right whitespace-nowrap font-bold">${komisi}</td>
           </tr>
         `;
       }).join('');
