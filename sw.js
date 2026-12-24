@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahika-v7';
+const CACHE_NAME = 'mahika-v8';
 const ASSETS = [
   './',
   './index.html',
