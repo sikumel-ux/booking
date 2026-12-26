@@ -413,8 +413,7 @@
     }
 
     function getTicketUrl(id) {
-      const baseDir = window.location.href.split('#')[0].split('?')[0].replace(/\/[^/]*$/, '/');
-      return `${baseDir}etiket/?id=${encodeURIComponent(id)}`;
+      return `https://booking.mahika.biz.id/?id=${encodeURIComponent(id)}`;
     }
 
     function updateTglPreview() {
