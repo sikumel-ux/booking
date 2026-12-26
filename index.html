@@ -384,18 +384,34 @@
       };
     }
 
+    function extractDateISO(raw) {
+      const match = String(raw || '').trim().match(/^(\d{4}-\d{2}-\d{2})/);
+      return match ? match[1] : '';
+    }
+
     function formatTanggalIndo(isoDate) {
-      if (!isoDate) return '-';
-      const parts = String(isoDate).split('-');
-      if (parts.length !== 3) return isoDate;
+      const cleanISO = extractDateISO(isoDate) || String(isoDate || '').trim();
+      if (!cleanISO) return '-';
+      const parts = cleanISO.split('-');
+      if (parts.length !== 3) return cleanISO;
       const bulan = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
       return `${Number(parts[2])} ${bulan[Number(parts[1]) - 1]} ${parts[0]}`;
     }
 
+    function resolveTanggalIndo(rawIndo, rawISO) {
+      const iso = extractDateISO(rawISO) || extractDateISO(rawIndo);
+      const indo = String(rawIndo || '').trim();
+      if (indo && !/^\d{4}-\d{2}-\d{2}(?:[T\s].*)?$/.test(indo)) {
+        return indo;
+      }
+      return formatTanggalIndo(iso || indo);
+    }
+
     function formatTanggalPendek(isoDate) {
-      if (!isoDate) return '-';
-      const parts = String(isoDate).split('-');
-      if (parts.length !== 3) return isoDate;
+      const cleanISO = extractDateISO(isoDate) || String(isoDate || '').trim();
+      if (!cleanISO) return '-';
+      const parts = cleanISO.split('-');
+      if (parts.length !== 3) return cleanISO;
       const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
       return `${Number(parts[2])} ${bulan[Number(parts[1]) - 1]}`;
     }
@@ -405,10 +421,11 @@
     }
 
     function parseDepartureDateTime(tanggalISO, jam) {
-      if (!tanggalISO) return new Date(0);
+      const cleanISO = extractDateISO(tanggalISO);
+      if (!cleanISO) return new Date(0);
       const cleanJam = String(jam || '00:00').replace('.', ':').trim();
       const [h, m] = cleanJam.split(':').map(n => parseInt(n, 10) || 0);
-      const [y, mo, d] = String(tanggalISO).split('-').map(n => parseInt(n, 10) || 0);
+      const [y, mo, d] = cleanISO.split('-').map(n => parseInt(n, 10) || 0);
       return new Date(y, mo - 1, d, h, m, 0);
     }
 
@@ -464,7 +481,7 @@
 
     function renderHome() {
       document.getElementById('home-today-label').textContent = formatTanggalIndo(todayISO);
-      const list = getData().filter(r => r.tanggalISO === todayISO)
+      const list = getData().filter(r => extractDateISO(r.tanggalISO) === todayISO)
         .sort((a, b) => parseDepartureDateTime(a.tanggalISO, a.jam) - parseDepartureDateTime(b.tanggalISO, b.jam));
 
       const totalPaxToday = list.reduce((s, r) => s + getRecordSeatCount(r), 0);
@@ -502,7 +519,7 @@
       const tujuan = document.getElementById('f-tujuan').value.trim();
       const hargaSatuan = Number(document.getElementById('f-harga').value) || 0;
       const komisiSatuan = Number(document.getElementById('f-komisi').value) || 0;
-      const tanggalISO = document.getElementById('f-tanggal').value;
+      const tanggalISO = extractDateISO(document.getElementById('f-tanggal').value);
       const jam = document.getElementById('f-jam').value.trim() || '17:30';
 
       if (!nama || !tujuan || !tanggalISO) {
@@ -553,9 +570,8 @@
       switchTab('manifes');
     }
 
-    function getSapaanWaktu(jamStr) {
-      const match = String(jamStr || '').match(/(\d{1,2})[:.](\d{2})/);
-      const hour = match ? parseInt(match[1], 10) : new Date().getHours();
+    function getSapaanWaktu() {
+      const hour = new Date().getHours();
       if (hour >= 4 && hour < 11) return 'Selamat pagi';
       if (hour >= 11 && hour < 15) return 'Selamat siang';
       if (hour >= 15 && hour < 18) return 'Selamat sore';
@@ -568,17 +584,18 @@
       if (phone.startsWith('8')) phone = '0' + phone;
       if (phone.startsWith('0')) phone = '62' + phone.slice(1);
 
-      const sapaan = getSapaanWaktu(ticket.jam);
+      const sapaan = getSapaanWaktu();
       const linkEtiket = getTicketUrl(ticket.id);
       const jamTampil = ticket.jam ? `${ticket.jam} WIB` : '-';
       const jml = getRecordSeatCount(ticket);
+      const tglTampil = resolveTanggalIndo(ticket.tanggalIndo, ticket.tanggalISO);
 
       const pesan =
         `${sapaan}, *${ticket.nama || '-'}*\n` +
         `Berikut adalah bukti pemesanan tiket Anda.\n\n` +
         `Nama: ${ticket.nama || '-'}\n` +
         `Kursi: ${ticket.kursi || '-'} (${jml} orang)\n` +
-        `Tanggal Berangkat: ${ticket.tanggalIndo || ticket.tanggalISO || '-'}\n` +
+        `Tanggal Berangkat: ${tglTampil}\n` +
         `Armada: ${ticket.armada || '-'}\n` +
         `Jam: ${jamTampil}\n\n` +
         `Kode Booking: *${ticket.id || '-'}*\n` +
@@ -635,6 +652,7 @@
       el.innerHTML = upcoming.map(r => {
         const jml = getRecordSeatCount(r);
         const seat = formatSeatBox(r.kursi, jml);
+        const tglTampil = resolveTanggalIndo(r.tanggalIndo, r.tanggalISO);
         return `
           <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-2">
             <div onclick="kirimWhatsAppById('${r.id}')" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
@@ -643,7 +661,7 @@
               </div>
               <div class="min-w-0">
                 <p class="font-bold text-sm text-[#2A5674] truncate">${r.nama} <span class="text-[11px] font-semibold text-[#3F7994]">(${jml} org)</span></p>
-                <p class="text-[11px] text-[#3F7994] truncate">${r.tujuan} • ${r.tanggalIndo} ${r.jam}${seat.subText ? ` • ${seat.subText}` : ''}</p>
+                <p class="text-[11px] text-[#3F7994] truncate">${r.tujuan} • ${tglTampil} ${r.jam}${seat.subText ? ` • ${seat.subText}` : ''}</p>
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -666,14 +684,14 @@
     function renderKomisi() {
       const list = getData();
       const select = document.getElementById('filter-bulan');
-      const months = [...new Set(list.map(r => String(r.tanggalISO || '').slice(0, 7)).filter(Boolean))].sort().reverse();
+      const months = [...new Set(list.map(r => extractDateISO(r.tanggalISO).slice(0, 7)).filter(Boolean))].sort().reverse();
       if (!months.length) months.push(`${yyyy}-${mm}`);
       const currentVal = select.value && months.includes(select.value) ? select.value : months[0];
       select.innerHTML = months.map(m => `<option value="${m}" ${m === currentVal ? 'selected' : ''}>${m}</option>`).join('');
 
       const filtered = list
-        .filter(r => String(r.tanggalISO || '').startsWith(select.value))
-        .sort((a, b) => String(b.tanggalISO || '').localeCompare(String(a.tanggalISO || '')));
+        .filter(r => extractDateISO(r.tanggalISO).startsWith(select.value))
+        .sort((a, b) => extractDateISO(b.tanggalISO).localeCompare(extractDateISO(a.tanggalISO)));
 
       const totalPax = filtered.reduce((s, r) => s + getRecordSeatCount(r), 0);
       const totalOmzet = filtered.reduce((s, r) => s + (Number(r.harga) || 0), 0);
@@ -732,6 +750,7 @@
           const normalized = json.data.map(r => {
             const kursi = r.kursi || '';
             const jumlahKursi = Number(r.jumlahKursi) > 0 ? Number(r.jumlahKursi) : parseSeatCount(kursi);
+            const tanggalISO = extractDateISO(r.tanggalISO) || extractDateISO(r.tanggalIndo);
             return {
               id: String(r.id || '').trim(),
               nama: r.nama || '',
@@ -743,8 +762,8 @@
               hargaSatuan: Number(r.hargaSatuan) || 0,
               harga: Number(r.harga) || 0,
               komisi: Number(r.komisi) || 0,
-              tanggalISO: String(r.tanggalISO || '').slice(0, 10),
-              tanggalIndo: r.tanggalIndo || formatTanggalIndo(String(r.tanggalISO || '').slice(0, 10)),
+              tanggalISO,
+              tanggalIndo: resolveTanggalIndo(r.tanggalIndo, tanggalISO),
               jam: String(r.jam || '')
             };
           });
